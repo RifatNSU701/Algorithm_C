@@ -1,17 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Info } from 'lucide-react';
+import { ChevronDown, ChevronRight, Info } from 'lucide-react';
 import { FLOYD_WARSHALL_PRESETS } from '@/data/graphs';
 import {
   FLOYD_WARSHALL_PSEUDOCODE,
+  FLOYD_WARSHALL_PSEUDOCODE_EXPLANATIONS,
   generateFloydWarshallSteps,
   type FloydStepMode,
 } from '@/algorithms/floydWarshall';
 import { FLOYD_WARSHALL_STUDY_DATA } from '@/data/module2';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { GraphCanvas } from '@/components/visualizers/GraphCanvas';
 
@@ -193,9 +193,6 @@ function ShortestPathComparisonAndJohnson() {
 }
 
 export function FloydWarshallVisualizer() {
-  const topic = getTopicByRoute('/graphs/floyd-warshall');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
-
   const [presetId, setPresetId] = useState<string>(
     FLOYD_WARSHALL_PRESETS[0].id
   );
@@ -218,50 +215,12 @@ export function FloydWarshallVisualizer() {
     [activePreset, stepMode]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'L-17'}
-              </span>
-              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1E40AF]">
-                Theory + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(V&sup3;) · Space O(V&sup2;)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Floyd–Warshall &amp; Shortest Path Comparison
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              All-pairs shortest paths dynamic programming across intermediate
-              layers <code>D^(0) .. D^(V-1)</code> with negative-cycle diagonal
-              detection.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/graphs/floyd-warshall"
+        plainSummary="Computes shortest paths between every pair of vertices at once by testing each vertex k as a stepping stone."
+      />
 
       <TopicTabs
         studyData={FLOYD_WARSHALL_STUDY_DATA}
@@ -270,7 +229,8 @@ export function FloydWarshallVisualizer() {
           <SimulationShell
             steps={steps}
             pseudocode={FLOYD_WARSHALL_PSEUDOCODE}
-            pseudocodeTitle="Floyd–Warshall Pseudocode"
+            pseudocodeTitle="Floyd–Warshall"
+            pseudocodeExplanations={FLOYD_WARSHALL_PSEUDOCODE_EXPLANATIONS}
             inputControls={
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">

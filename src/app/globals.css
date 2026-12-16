@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #FAF9F6;
+  --bg-page: #FBF8F3;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F3F2EE;
-  --border-hairline: #E2E0D8;
-  --ink-primary: #18181B;
-  --ink-muted: #57534E;
+  --bg-subtle: #F7F3EB;
+  --border-hairline: #E7DEC8;
+  --ink-primary: #29211B;
+  --ink-muted: #6B5B4E;
 
   --state-idle-fill: #F1F5F9;
   --state-idle-border: #475569;
@@ -29,38 +29,38 @@
 
 html,
 body {
-  background-color: #FAF9F6;
-  color: #18181B;
+  background-color: #FBF8F3;
+  color: #29211B;
   font-family: var(--font-sans);
   color-scheme: light;
 }
 
-/* Crisp custom range input styling for simulation timeline scrubber */
+/* Crisp warm scrubber styling for simulation timeline */
 input[type="range"].studio-scrubber {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
+  height: 7px;
   border-radius: 9999px;
-  background: #E2E0D8;
+  background: #E7DEC8;
   outline: none;
 }
 
 input[type="range"].studio-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 9999px;
-  background: #18181B;
+  background: #EA580C;
   border: 2px solid #FFFFFF;
   cursor: pointer;
 }
 
 input[type="range"].studio-scrubber::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 9999px;
-  background: #18181B;
+  background: #EA580C;
   border: 2px solid #FFFFFF;
   cursor: pointer;
 }

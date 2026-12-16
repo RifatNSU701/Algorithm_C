@@ -11,7 +11,7 @@ import {
   Code2,
   FileSpreadsheet,
   GraduationCap,
-  LayoutGrid,
+  Home,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,6 +24,7 @@ import {
   getModuleById,
   getTopicByRoute,
 } from '@/data/syllabus';
+import { getModuleTheme } from '@/lib/moduleTheme';
 import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import type { ModuleCategoryId } from '@/types/syllabus';
 
@@ -83,23 +84,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col bg-[#F3F2EE] text-[#18181B]">
+    <div className="flex h-full flex-col bg-[#F7F3EB] text-[#29211B]">
       {/* Brand Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E2E0D8] px-4">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E7DEC8] bg-[#FEF3C7]/60 px-4">
         <Link
           href="/"
           onClick={() => isMobile && setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 text-[#18181B] hover:opacity-80"
+          className="flex items-center gap-2.5 text-[#29211B] hover:opacity-85"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded border border-[#E2E0D8] bg-[#FFFFFF]">
-            <GraduationCap className="h-4 w-4 text-[#18181B]" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#F59E0B] bg-[#FFFFFF]">
+            <GraduationCap className="h-4 w-4 text-[#D97706]" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-semibold tracking-tight">
+            <div className="text-sm font-bold tracking-tight text-[#29211B]">
               CSE246 AlgoStudio
             </div>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#57534E]">
-              Final Exam Workbench
+            <div className="text-[11px] font-medium text-[#78350F]">
+              Dec 19 Final Study Guide
             </div>
           </div>
         </Link>
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close navigation menu"
-            className="rounded p-1 text-[#57534E] hover:bg-[#E2E0D8]/60 hover:text-[#18181B]"
+            className="rounded p-1 text-[#6B5B4E] hover:bg-[#E7DEC8]/60 hover:text-[#29211B]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -116,30 +117,32 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Study Progress Summary */}
-      <div className="border-b border-[#E2E0D8] p-3">
-        <div className="rounded-md border border-[#E2E0D8] bg-[#FFFFFF] p-2.5">
+      <div className="border-b border-[#E7DEC8] p-3">
+        <div className="rounded-lg border border-[#E7DEC8] bg-[#FFFFFF] p-3">
           <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="font-medium text-[#18181B]">Syllabus Progress</span>
-            <span className="font-mono text-[11px] font-medium tabular-nums text-[#57534E]">
+            <span className="font-semibold text-[#29211B]">
+              Topics Completed
+            </span>
+            <span className="font-mono text-xs font-semibold tabular-nums text-[#9A5B25]">
               {hasHydrated ? studiedCount : 0} / {totalCount}
             </span>
           </div>
           <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E0D8]"
+            className="h-2 w-full overflow-hidden rounded-full bg-[#EFE6D5]"
             role="progressbar"
             aria-valuenow={hasHydrated ? progressPercent : 0}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Syllabus completion progress"
+            aria-label="Topics completed progress"
           >
             <div
-              className="h-full bg-[#16A34A] transition-all duration-200"
+              className="h-full bg-[#EA580C] transition-all duration-200"
               style={{ width: `${hasHydrated ? progressPercent : 0}%` }}
             />
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#57534E]">
+          <div className="mt-2 flex items-center justify-between text-xs text-[#6B5B4E]">
             <span>Must-Code C++</span>
-            <span className="font-mono tabular-nums font-medium text-[#18181B]">
+            <span className="font-mono font-semibold tabular-nums text-[#29211B]">
               {hasHydrated ? codeStudiedCount : 0} / {codeTotalCount}
             </span>
           </div>
@@ -147,23 +150,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Search Input */}
         <div className="relative mt-2.5">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#57534E]" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B4E]" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter syllabus topics..."
+            placeholder="Find a topic (e.g. Dijkstra, KMP)..."
             aria-label="Filter syllabus topics"
-            className="w-full rounded-md border border-[#E2E0D8] bg-[#FFFFFF] py-1.5 pl-8 pr-7 text-xs text-[#18181B] placeholder:text-[#78716C] focus:border-[#475569] focus:outline-none"
+            className="w-full rounded-md border border-[#E7DEC8] bg-[#FFFFFF] py-1.5 pl-8 pr-7 text-xs text-[#29211B] placeholder:text-[#8A7968] focus:border-[#D97706] focus:outline-none"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#57534E] hover:text-[#18181B]"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#6B5B4E] hover:text-[#29211B]"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" />
             </button>
           ) : null}
         </div>
@@ -174,29 +177,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link
           href="/"
           onClick={() => isMobile && setMobileMenuOpen(false)}
-          className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+          className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
             pathname === '/'
-              ? 'border-[#E2E0D8] bg-[#FFFFFF] text-[#18181B]'
-              : 'border-transparent text-[#57534E] hover:bg-[#E2E0D8]/50 hover:text-[#18181B]'
+              ? 'border-[#E7DEC8] border-l-4 border-l-[#EA580C] bg-[#FFEDD5]/55 font-semibold text-[#29211B]'
+              : 'border-transparent text-[#57483D] hover:bg-[#EFE6D5]/70 hover:text-[#29211B]'
           }`}
         >
-          <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-          <span>Course Dashboard</span>
+          <Home className="h-4 w-4 shrink-0 text-[#EA580C]" />
+          <span>Study Guide Home</span>
         </Link>
       </div>
 
       {/* Module Tree */}
       <nav
         aria-label="CSE246 Syllabus Navigation"
-        className="flex-1 overflow-y-auto px-2.5 py-2"
+        className="flex-1 overflow-y-auto px-2.5 py-2.5"
       >
         {filteredModules.length === 0 ? (
-          <div className="rounded-md border border-dashed border-[#E2E0D8] bg-[#FFFFFF] p-4 text-center text-xs text-[#57534E]">
+          <div className="rounded-md border border-dashed border-[#E7DEC8] bg-[#FFFFFF] p-4 text-center text-xs text-[#6B5B4E]">
             No topics match &ldquo;{searchQuery}&rdquo;.
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {filteredModules.map((mod) => {
+              const theme = getModuleTheme(mod.id);
               const isCollapsed =
                 !normalizedQuery && collapsedModules[mod.id] === true;
               const modDoneCount = mod.topics.filter((t) =>
@@ -204,28 +208,38 @@ export function AppShell({ children }: { children: ReactNode }) {
               ).length;
 
               return (
-                <div key={mod.id}>
+                <div key={mod.id} className="space-y-1">
                   <button
                     type="button"
                     onClick={() => toggleModule(mod.id)}
                     aria-expanded={!isCollapsed}
-                    className="flex w-full items-center justify-between rounded px-1.5 py-1 text-left hover:bg-[#E2E0D8]/40"
+                    style={{
+                      backgroundColor: theme.headerTint,
+                      borderColor: theme.border,
+                    }}
+                    className="flex w-full items-center justify-between rounded-md border px-2.5 py-1.5 text-left transition-opacity hover:opacity-90"
                   >
-                    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#44403C]">
-                      {isCollapsed ? (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#57534E]" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#57534E]" />
-                      )}
+                    <span className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#29211B]">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: theme.dotColor }}
+                      />
                       <span className="truncate">{mod.shortTitle}</span>
                     </span>
-                    <span className="ml-1 shrink-0 font-mono text-[10px] tabular-nums text-[#57534E]">
-                      {modDoneCount}/{mod.topics.length}
+                    <span className="ml-1.5 flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tabular-nums text-[#57483D]">
+                      <span>
+                        {modDoneCount}/{mod.topics.length}
+                      </span>
+                      {isCollapsed ? (
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
                     </span>
                   </button>
 
                   {!isCollapsed ? (
-                    <ul className="mt-1 space-y-1">
+                    <ul className="space-y-1 pl-1">
                       {mod.topics.map((topic) => {
                         const isActive = pathname === topic.route;
                         const checked = hasHydrated ? isStudied(topic.id) : false;
@@ -233,10 +247,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                         return (
                           <li
                             key={topic.id}
-                            className={`group flex items-start gap-2 rounded-md border px-2 py-1.5 transition-colors ${
+                            className={`group flex items-start gap-2 rounded-md border px-2 py-2 transition-colors ${
                               isActive
-                                ? 'border-[#D6D3C9] bg-[#FFFFFF] text-[#18181B]'
-                                : 'border-transparent text-[#44403C] hover:bg-[#EAE8E1]/80'
+                                ? 'border-[#FB923C] border-l-4 border-l-[#EA580C] bg-[#FFEDD5]/55 text-[#29211B]'
+                                : 'border-transparent text-[#4B3E35] hover:bg-[#EFE6D5]/65'
                             }`}
                           >
                             <button
@@ -248,7 +262,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                               className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                                 checked
                                   ? 'border-[#16A34A] bg-[#16A34A] text-[#FFFFFF]'
-                                  : 'border-[#CBD5E1] bg-[#FFFFFF] text-transparent hover:border-[#475569]'
+                                  : 'border-[#C8B9A6] bg-[#FFFFFF] text-transparent hover:border-[#6B5B4E]'
                               }`}
                             >
                               <Check className="h-3 w-3 stroke-[2.5]" />
@@ -261,23 +275,29 @@ export function AppShell({ children }: { children: ReactNode }) {
                             >
                               <div className="flex items-start justify-between gap-1.5">
                                 <span
-                                  className={`text-xs leading-snug ${
-                                    isActive ? 'font-semibold' : 'font-medium'
-                                  } ${checked ? 'text-[#166534]' : 'text-[#18181B]'}`}
+                                  className={`text-sm leading-snug ${
+                                    isActive
+                                      ? 'font-semibold text-[#29211B]'
+                                      : 'font-medium text-[#29211B]'
+                                  } ${checked ? 'text-[#166534]' : ''}`}
                                 >
                                   {topic.title}
                                 </span>
                                 {topic.isCodeTopic ? (
-                                  <span className="mt-0.5 shrink-0 rounded border border-[#D97706]/40 bg-[#FEF3C7] px-1 py-0.2 font-mono text-[9px] font-semibold tracking-wide text-[#92400E]">
+                                  <span className="mt-0.5 shrink-0 rounded border border-[#FB923C] bg-[#FFEDD5] px-1.5 py-0.5 text-[10px] font-bold text-[#EA580C]">
                                     CODE
                                   </span>
                                 ) : null}
                               </div>
-                              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-[#78716C]">
+                              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#6B5B4E]">
                                 <span>{topic.lectureTag}</span>
                                 <span>·</span>
                                 <span className="truncate">
-                                  {topic.examBadge}
+                                  {topic.isCodeTopic
+                                    ? 'Must-Code'
+                                    : topic.isExamPrep
+                                      ? 'Exam Hub'
+                                      : 'Theory & Trace'}
                                 </span>
                               </div>
                             </Link>
@@ -294,9 +314,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       {/* Sidebar Footer */}
-      <div className="border-t border-[#E2E0D8] px-3 py-2 text-[11px] text-[#57534E]">
-        <div className="flex items-center justify-between font-mono">
-          <span>{ALL_SYLLABUS_TOPICS.length} syllabus units</span>
+      <div className="border-t border-[#E7DEC8] bg-[#F5EFE6] px-3.5 py-2.5 text-xs text-[#6B5B4E]">
+        <div className="flex items-center justify-between font-medium">
+          <span>{ALL_SYLLABUS_TOPICS.length} Study Units</span>
           <span>C++ STL</span>
         </div>
       </div>
@@ -304,14 +324,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen w-full bg-[#FAF9F6] text-[#18181B]">
+    <div className="flex min-h-screen w-full bg-[#FBF8F3] text-[#29211B]">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-[#E2E0D8] transition-all duration-200 lg:block ${
-          sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-72'
+        className={`hidden shrink-0 border-r border-[#E7DEC8] transition-all duration-200 lg:block ${
+          sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-80'
         }`}
       >
-        <div className="sticky top-0 h-screen w-72">
+        <div className="sticky top-0 h-screen w-80">
           {renderSidebarContent(false)}
         </div>
       </aside>
@@ -320,11 +340,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileMenuOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#18181B]/30"
+            className="fixed inset-0 bg-[#29211B]/30"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-[#E2E0D8]">
+          <aside className="relative z-10 h-full w-80 max-w-[85vw] border-r border-[#E7DEC8]">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -333,14 +353,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Academic Header Bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#E2E0D8] bg-[#FAF9F6] px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#E7DEC8] bg-[#FBF8F3] px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             {/* Mobile Hamburger */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open syllabus menu"
-              className="rounded-md border border-[#E2E0D8] bg-[#FFFFFF] p-1.5 text-[#57534E] hover:text-[#18181B] lg:hidden"
+              className="rounded-md border border-[#E7DEC8] bg-[#FFFFFF] p-1.5 text-[#6B5B4E] hover:text-[#29211B] lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -353,7 +373,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
               }
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="hidden rounded-md border border-[#E2E0D8] bg-[#FFFFFF] p-1.5 text-[#57534E] hover:text-[#18181B] lg:inline-flex"
+              className="hidden rounded-md border border-[#E7DEC8] bg-[#FFFFFF] p-1.5 text-[#6B5B4E] hover:text-[#29211B] lg:inline-flex"
             >
               {sidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" />
@@ -363,10 +383,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
 
             {/* Breadcrumbs */}
-            <div className="flex min-w-0 items-center gap-1.5 text-xs text-[#57534E]">
+            <div className="flex min-w-0 items-center gap-1.5 text-sm text-[#6B5B4E]">
               <Link
                 href="/"
-                className="font-medium text-[#18181B] hover:underline"
+                className="font-semibold text-[#29211B] hover:underline"
               >
                 CSE246
               </Link>
@@ -381,14 +401,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               {activeTopic ? (
                 <>
                   <span className="hidden sm:inline">/</span>
-                  <span className="truncate font-medium text-[#18181B]">
+                  <span className="truncate font-semibold text-[#29211B]">
                     {activeTopic.title}
                   </span>
                 </>
               ) : (
                 <>
                   <span>/</span>
-                  <span className="font-medium text-[#18181B]">Dashboard</span>
+                  <span className="font-semibold text-[#29211B]">
+                    Study Guide Home
+                  </span>
                 </>
               )}
             </div>
@@ -399,10 +421,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => toggleStudied(activeTopic.id)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                   hasHydrated && isStudied(activeTopic.id)
                     ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                    : 'border-[#E2E0D8] bg-[#FFFFFF] text-[#18181B] hover:bg-[#F3F2EE]'
+                    : 'border-[#E7DEC8] bg-[#FFFFFF] text-[#29211B] hover:bg-[#F7F3EB]'
                 }`}
               >
                 <Check className="h-3.5 w-3.5" />
@@ -416,22 +438,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <Link
               href="/exam/code-drills"
-              className="hidden items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE] md:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md border border-[#FB923C] bg-[#FFEDD5] px-2.5 py-1.5 text-xs font-semibold text-[#9A3412] hover:bg-[#FED7AA] md:inline-flex"
             >
-              <Code2 className="h-3.5 w-3.5 text-[#D97706]" />
+              <Code2 className="h-3.5 w-3.5" />
               <span>8 C++ Drills</span>
             </Link>
             <Link
               href="/exam/cheat-sheet"
-              className="hidden items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md border border-[#C89B6E] bg-[#F5E9DC] px-2.5 py-1.5 text-xs font-semibold text-[#7C4A1D] hover:bg-[#EAD6C0] sm:inline-flex"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#2563EB]" />
+              <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>Cheat Sheet</span>
             </Link>
             <Link
               href="/"
-              aria-label="Course Syllabus"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E0D8] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE] md:hidden"
+              aria-label="Study Guide Home"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E7DEC8] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#29211B] hover:bg-[#F7F3EB] md:hidden"
             >
               <BookOpen className="h-3.5 w-3.5" />
             </Link>

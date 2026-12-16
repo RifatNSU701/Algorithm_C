@@ -1,5 +1,5 @@
 import type { TreeNodeDatum } from '@/components/visualizers/StateSpaceTree';
-import type { SimulationStep } from '@/types/simulation';
+import type { CodeBlockExplanation, SimulationStep } from '@/types/simulation';
 
 export type KnapsackStrategy = 'best-first' | 'fifo' | 'lifo';
 
@@ -71,24 +71,59 @@ export const KNAPSACK_BB_PRESETS: Array<{
 ];
 
 export const KNAPSACK_BB_PSEUDOCODE: string[] = [
-  'function KnapsackBB(items, Cap, strategy):',
-  '  sort items descending by value[i] / weight[i]',
-  '  bestProfit <- 0; root <- (level=-1, W=0, P=0)',
-  '  root.ub <- upperBound(root); push(frontier, root)',
-  '  while frontier is not empty:',
-  '    u <- pop(frontier)  // Best-First / FIFO / LIFO',
-  '    if u.ub <= bestProfit: prune(u); continue',
-  '    if u.level == n - 1: continue',
-  '    i <- u.level + 1',
-  '    left <- (i, u.W + w[i], u.P + v[i])  // Take Item i',
-  '    if left.W <= Cap:',
-  '      if left.P > bestProfit: bestProfit <- left.P',
-  '      left.ub <- upperBound(left)',
-  '      if left.ub > bestProfit and i < n - 1: push(frontier, left)',
-  '    right <- (i, u.W, u.P)  // Skip Item i',
-  '    right.ub <- upperBound(right)',
-  '    if right.ub > bestProfit and i < n - 1: push(frontier, right)',
-  '  return bestProfit',
+  'Algorithm KnapsackBB(items, Cap, strategy):',
+  '  Sort items descending by value/weight ratio (v[i] / w[i])',
+  '  Set bestProfit = 0; root = (level=-1, W=0, P=0)',
+  '  Compute root.upperBound and push root into frontier',
+  '  While frontier is not empty:',
+  '    Pop node u (Best-First pops highest upperBound first)',
+  '    If u.upperBound <= bestProfit: prune u (cannot beat best)',
+  '    If u is at last item (u.level == n - 1): continue',
+  '    Next item index i = u.level + 1',
+  '    Left child (Take item i): W = u.W + w[i], P = u.P + v[i]',
+  '    If Left.W <= Cap (feasible):',
+  '      If Left.P > bestProfit: update bestProfit = Left.P',
+  '      Compute Left.upperBound',
+  '      If Left.upperBound > bestProfit and i < n - 1: push Left',
+  '    Right child (Skip item i): W = u.W, P = u.P',
+  '    Compute Right.upperBound',
+  '    If Right.upperBound > bestProfit and i < n - 1: push Right',
+  '  Return bestProfit',
+];
+
+export const KNAPSACK_BB_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
+  {
+    id: 'kbb-sort',
+    title: 'Sort Items by Value-to-Weight Ratio First',
+    lineRange: [1, 4],
+    explanation:
+      'Sort all items from highest `v[i] / w[i]` down to lowest before creating the root node. That lets the Fractional Knapsack upper bound be computed greedily in one loop.',
+    examTrap:
+      'Exam trap #1: If you forget to sort descending by v/w FIRST, your upper bounds become invalid and you might prune the true optimal solution!',
+  },
+  {
+    id: 'kbb-pop',
+    title: 'Pop Most Promising Node & Prune Dead Bounds',
+    lineRange: [5, 8],
+    explanation:
+      'Even if a node looked good when pushed, `bestProfit` may have improved since then. Checking `u.upperBound <= bestProfit` on pop immediately prunes branches that can no longer beat the current best.',
+  },
+  {
+    id: 'kbb-left',
+    title: 'Branch Left (Include Item i)',
+    lineRange: [9, 14],
+    explanation:
+      'Try taking item i. If `W > Cap`, stamp it INFEASIBLE immediately and never push. Otherwise update `bestProfit` if `P > bestProfit`, compute fractional UB, and enqueue only if `UB > bestProfit`.',
+    examTrap:
+      'Remember: 0/1 Knapsack cannot take fractions in real solutions! Fractions are ONLY allowed inside `upperBound` to estimate the optimistic ceiling.',
+  },
+  {
+    id: 'kbb-right',
+    title: 'Branch Right (Exclude Item i)',
+    lineRange: [15, 18],
+    explanation:
+      'Skipping item i keeps W and P unchanged, so its UB ignores item i and fills remaining capacity with items i+1..n-1. Enqueue only if `UB > bestProfit`.',
+  },
 ];
 
 function fmtNum(val: number): string {
@@ -111,14 +146,15 @@ function computeFractionalUpperBound(
 
   let totalWeight = currentWeight;
   let bound = currentProfit;
-  const parts: string[] = [`${currentProfit}`];
+  let wholeSum = 0;
+  let fracText = '0 (none)';
   const n = sortedItems.length;
 
   let j = level + 1;
   while (j < n && totalWeight + sortedItems[j].weight <= capacity) {
     totalWeight += sortedItems[j].weight;
     bound += sortedItems[j].value;
-    parts.push(`${sortedItems[j].value}`);
+    wholeSum += sortedItems[j].value;
     j += 1;
   }
 
@@ -127,12 +163,12 @@ function computeFractionalUpperBound(
     const ratio = sortedItems[j].ratio;
     const frac = remCap * ratio;
     bound += frac;
-    parts.push(`(${capacity} - ${totalWeight}) * ${fmtNum(ratio)}`);
+    fracText = `${fmtNum(frac)} [${remCap} * ${fmtNum(ratio)} of ${sortedItems[j].label}]`;
   }
 
   return {
     ub: Number(bound.toFixed(4)),
-    formula: `UB = ${parts.join(' + ')} = ${fmtNum(bound)}`,
+    formula: `UB = Current Profit (${currentProfit}) + Remaining Whole Items (${wholeSum}) + Fractional Last Item (${fracText}) = ${fmtNum(bound)}`,
   };
 }
 

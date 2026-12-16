@@ -3,13 +3,13 @@ import type { TopicStudyData } from '@/types/study';
 export const PERMUTATION_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Permutation Generation recursively constructs every distinct ordering of n elements by deciding one position at a time from index 0 to n - 1 and restoring state upon returning (backtracking).',
+      'Permutation Generation lists every possible arrangement of n items by picking one slot at a time and undoing that choice when stepping back (backtracking).',
     keyIdea:
-      'There are n choices for position 0, (n - 1) remaining choices for position 1, ..., and 1 choice for position n - 1, yielding n! leaves. Two classic implementations exist: Swap-in-Place (O(n) extra space) and Used-Boolean-Array (preserves lexicographical order cleanly).',
+      'Imagine arranging 3 friends A, B, C into 3 chairs: pick who sits in Chair 1, recursively seat the remaining friends in Chairs 2–3, then ask Friend 1 to stand back up (undo swap) so someone else gets a turn in Chair 1!',
     stepsOverview: [
-      'Base case: when recursion depth idx == n, record the complete arrangement as a valid permutation.',
-      'Swap-in-Place: for i from idx to n - 1, swap s[idx] and s[i], recurse on idx + 1, then swap back to restore s before the next iteration.',
-      'Used-Boolean-Array: for i from 0 to n - 1, skip if used[i] is true; otherwise set used[i] = true, append s[i] to cur, recurse, then pop_back and reset used[i] = false.',
+      'Base case: when idx == s.size(), print the finished permutation and return.',
+      'Swap Mode: for i = idx..n-1, swap(s[idx], s[i]), recurse(idx + 1), then swap(s[idx], s[i]) again to undo.',
+      'Used-Array Mode: for i = 0..n-1, skip if used[i], mark used[i] = true, append s[i], recurse, then pop_back() & reset used[i] = false.',
     ],
     pitfalls: [
       'Forgetting the undo step (second swap `swap(s[idx], s[i])` or `used[i] = false; cur.pop_back();`) corrupts sibling branches with leftover state.',
@@ -21,7 +21,9 @@ export const PERMUTATION_STUDY_DATA: TopicStudyData = {
     best: 'O(n · n!)',
     average: 'O(n · n!)',
     worst: 'O(n · n!)',
-    space: 'O(n) recursion stack (+ O(n) used[] if used-array)',
+    space: 'O(n) recursion stack',
+    keyConstraint: 'Outputs all n! arrangements; Swap mode is NOT alphabetical, whereas Used-Array mode keeps sorted order.',
+    examRelevance: 'Must-Code recursion tree + C++ swap/backtrack problem.',
     notes:
       'There are n! output permutations, each of length n (costing O(n) to copy/print), plus at most n * n! internal calls.',
   },
@@ -107,15 +109,14 @@ export const PERMUTATION_STUDY_DATA: TopicStudyData = {
 export const N_QUEENS_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'The N-Queens problem places N chess queens on an N x N board such that no two queens attack each other horizontally, vertically, or diagonally.',
+      'The N-Queens problem places N chess queens on an N x N board (one per row) so no two queens share the same column or diagonal.',
     keyIdea:
-      'Place exactly one queen per row (eliminating row conflicts by construction). At row r, try columns c = 0..N-1 and prune immediately in O(1) time if column c, main diagonal (r - c), or anti-diagonal (r + c) is already occupied.',
+      'Picture placing 4 queens on 4 chessboard rows one row at a time: as soon as a square is attacked by a queen above it, throw away that entire branch immediately instead of wasting time placing the remaining rows!',
     stepsOverview: [
-      'Process one row at a time starting from row = 0.',
-      'For each column c from 0 to N - 1, check if column c, main diagonal (r - c + N - 1), and anti-diagonal (r + c) are free.',
-      'If safe: place queen at (r, c), mark the 3 attack trackers true, and recurse to row + 1.',
-      'If unsafe: prune the branch immediately (X Conflict) without recursing into row + 1.',
-      'Upon returning from row + 1, remove the queen and unmark the 3 trackers (backtrack).',
+      'Place one queen per row starting at row = 0; if row == N, save the board as a solution.',
+      'For each column col = 0..N-1, check if column, upper-left diagonal, and upper-right diagonal are safe.',
+      'If safe: place \'Q\' at (row, col) and recurse to solve(row + 1).',
+      'If unsafe: prune immediately; after returning, reset square back to \'.\' (backtrack).',
     ],
     pitfalls: [
       'Main diagonal index `row - col` can be negative! Always shift it by `+ (N - 1)` when indexing an array of size `2 * N - 1`.',
@@ -127,7 +128,9 @@ export const N_QUEENS_STUDY_DATA: TopicStudyData = {
     best: 'O(N!) upper bound',
     average: 'Much smaller than N! due to diagonal pruning',
     worst: 'O(N!) recursive placements (vs O(N^N) brute force)',
-    space: 'O(N) for col/diagonal arrays and recursion stack',
+    space: 'O(N^2) board / O(N) stack',
+    keyConstraint: '0 solutions exist for N = 2 and N = 3; first multi-solution cases are N = 4 (2) and N = 5 (10).',
+    examRelevance: 'Must-Code backtracking implementation and classic state-space tree pruning diagram.',
     notes:
       'Even restricting to one queen per row without diagonal pruning tests N! permutations; pruning invalid diagonals eliminates most subtrees high up in the state-space tree.',
   },
@@ -217,15 +220,14 @@ export const N_QUEENS_STUDY_DATA: TopicStudyData = {
 export const GRAPH_COLORING_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'The m-Coloring problem decides whether every vertex of an undirected graph can be assigned one of m colors such that no two adjacent vertices share the same color.',
+      'Graph Coloring (m-Coloring) checks if you can paint every vertex of a graph using at most m colors so no connected neighbors have the same color.',
     keyIdea:
-      'Order vertices 0 .. V - 1. At vertex v, test colors 1 .. m in sequence; a color c is safe iff no already-colored neighbor u of v has color[u] == c. If all m colors conflict, backtrack to vertex v - 1 and try its next color.',
+      'Think of coloring a map of neighboring countries with m crayons: try Crayons 1..m on Country v, skip any crayon already used by a border neighbor, and erase & backtrack if you ever get painted into a corner!',
     stepsOverview: [
-      'Initialize color[0..V-1] = 0 (uncolored).',
-      'At vertex v: if v == V, all vertices are validly colored -> return true (solution found).',
-      'For color c = 1 to m: check all neighbors u of v; if color[u] == c, prune color c immediately.',
-      'If safe: assign color[v] = c and recurse to graphColoring(v + 1).',
-      'If recursion returns false, reset color[v] = 0 (backtrack) and try c + 1.',
+      'If v == V, every vertex is validly colored -> return true.',
+      'For color c = 1 to m: verify no neighbor u of v has color[u] == c.',
+      'If safe: set color[v] = c and recurse to graphColoring(v + 1).',
+      'If all colors fail down the line, reset color[v] = 0 (backtrack) and try c + 1.',
     ],
     pitfalls: [
       'If a graph contains a clique of size k (such as a triangle K3 or 4-clique K4), its chromatic number chi(G) >= k, so any m < k is guaranteed to fail.',
@@ -234,10 +236,12 @@ export const GRAPH_COLORING_STUDY_DATA: TopicStudyData = {
     ],
   },
   complexity: {
-    best: 'O(V · (V + E)) when greedy first colors succeed without conflict',
-    average: 'Depends strongly on graph density and m vs chi(G)',
-    worst: 'O(m^V) (exponential state-space tree of branching factor m and depth V)',
-    space: 'O(V) for color[] array and recursion stack',
+    best: 'O(V · (V + E))',
+    average: 'Depends on m vs chromatic number chi(G)',
+    worst: 'O(m^V) (exponential state-space tree)',
+    space: 'O(V) color array & stack',
+    keyConstraint: '2-Coloring is fast O(V + E) BFS; m >= 3 is NP-Complete! Triangles/odd cycles force chi >= 3.',
+    examRelevance: 'Tests state-space tree pruning and chromatic number chi(G) reasoning on exam graphs.',
     notes:
       'Each node at level v can branch into at most m colors, giving at most 1 + m + m^2 + ... + m^V = O(m^V) states in the worst case.',
   },
@@ -318,15 +322,14 @@ export const GRAPH_COLORING_STUDY_DATA: TopicStudyData = {
 export const KNAPSACK_BB_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Branch & Bound solves 0/1 Knapsack by exploring the binary decision tree (Include vs Exclude each item) while computing a Fractional Knapsack Upper Bound (UB) at every node to prune branches that cannot beat the best feasible profit found so far.',
+      'Branch & Bound solves 0/1 Knapsack by exploring Take-vs-Skip item choices while using an optimistic Upper Bound (UB) to throw away hopeless subtrees early.',
     keyIdea:
-      'Always sort items by descending value-to-weight ratio (v_i / w_i) first. For any node with current weight W and profit P, greedily pack remaining items (including a fraction of the first item that overflows) to get an optimistic upper bound UB. If W > Cap (infeasible) or UB <= bestProfit, prune the entire subtree immediately.',
+      'Think of packing a carry-on suitcase with a strict weight limit: sort items by value-per-pound first, then at any partial bag estimate the absolute max dollars you could possibly fit (even slicing the next item). If that ceiling <= your best complete suitcase so far, smartly throw away that whole branch!',
     stepsOverview: [
-      'Sort all n items in descending order of ratio v_i / w_i.',
-      'Compute root node (level = -1, W = 0, P = 0) upper bound UB and insert into live node container (Max-Heap for Best-First, Queue for FIFO, Stack for LIFO).',
-      'Pop next live node u. If u.ub <= bestProfit, prune immediately without generating children.',
-      'Branch left (Include next item i): update W_inc = u.W + w_i, P_inc = u.P + v_i. If W_inc <= Cap, update bestProfit = max(bestProfit, P_inc) and push if UB_inc > bestProfit; otherwise mark INFEASIBLE.',
-      'Branch right (Exclude next item i): keep W_exc = u.W, P_exc = u.P, compute UB_exc using items > i; push only if UB_exc > bestProfit.',
+      'Sort all n items descending by value/weight ratio (v_i / w_i) FIRST.',
+      'Compute root Upper Bound using Fractional Knapsack and push root into priority queue (Best-First).',
+      'Pop node u with highest UB; if u.ub <= bestProfit, prune u immediately.',
+      'Branch Left (Take item i) and Right (Skip item i); reject if W > Cap, update bestProfit if feasible, and push only if UB > bestProfit.',
     ],
     pitfalls: [
       'Forgetting to sort items by v_i / w_i descending makes the fractional upper bound invalid (not a true upper bound!).',
@@ -335,10 +338,12 @@ export const KNAPSACK_BB_STUDY_DATA: TopicStudyData = {
     ],
   },
   complexity: {
-    best: 'O(n log n) when bounds prune near the root',
-    average: 'Explores far fewer than 2^n nodes via Best-First UB pruning',
-    worst: 'O(2^n) if all bounds tie or exceed optimal until leaves',
-    space: 'O(2^n) worst-case live frontier (or O(n) for LIFO)',
+    best: 'O(n log n) when UB prunes near root',
+    average: 'Far fewer than 2^n nodes via Best-First',
+    worst: 'O(2^n) if bounds never prune',
+    space: 'O(2^n) Best-First/FIFO · O(n) LIFO',
+    keyConstraint: 'Must sort by v/w descending first; fractional item allowed ONLY inside UB formula, never in actual 0/1 answer.',
+    examRelevance: 'Guaranteed final-exam Branch & Bound tree + Upper Bound arithmetic trace problem.',
     notes:
       'Unlike Dynamic Programming O(n · Cap) which depends on integer capacity, Branch & Bound handles large or real-valued weights cleanly when bounds prune aggressively.',
   },

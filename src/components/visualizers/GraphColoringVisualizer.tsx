@@ -1,24 +1,21 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
 import { GRAPH_COLORING_PRESETS } from '@/data/graphs';
 import {
   GRAPH_COLORING_PSEUDOCODE,
+  GRAPH_COLORING_PSEUDOCODE_EXPLANATIONS,
   MATTE_GRAPH_COLORS,
   generateGraphColoringSteps,
 } from '@/algorithms/graphColoring';
 import { GRAPH_COLORING_STUDY_DATA } from '@/data/module3';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { GraphCanvas } from '@/components/visualizers/GraphCanvas';
 import { StateSpaceTree } from '@/components/visualizers/StateSpaceTree';
 
 export function GraphColoringVisualizer() {
-  const topic = getTopicByRoute('/backtracking/graph-coloring');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [presetId, setPresetId] = useState<string>(
     GRAPH_COLORING_PRESETS[0].id
@@ -43,49 +40,13 @@ export function GraphColoringVisualizer() {
   );
 
   const chromaticNumber = activePreset.id === 'gc-triangle4' ? 3 : 4;
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
 
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Backtracking'}
-              </span>
-              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1E40AF]">
-                Theory + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(m^V)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Graph Coloring / m-Coloring
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Assign at most <code>m</code> colors so no adjacent vertices match,
-              pruning neighbor conflicts immediately and backtracking on dead ends.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/backtracking/graph-coloring"
+        plainSummary="Assigns at most m colors to graph vertices so no two connected neighbors share the same color."
+      />
 
       <TopicTabs
         studyData={GRAPH_COLORING_STUDY_DATA}
@@ -93,7 +54,8 @@ export function GraphColoringVisualizer() {
           <SimulationShell
             steps={steps}
             pseudocode={GRAPH_COLORING_PSEUDOCODE}
-            pseudocodeTitle="m-Coloring Pseudocode"
+            pseudocodeTitle="m-Coloring"
+            pseudocodeExplanations={GRAPH_COLORING_PSEUDOCODE_EXPLANATIONS}
             inputControls={
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">

@@ -17,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CSE246 AlgoStudio — Algorithms Final Exam Workbench',
+  title: 'CSE246 AlgoStudio — Final Exam Study Guide',
   description:
-    'Interactive deterministic algorithm visualizers, exam-ready C++ STL implementations, dry-run tables, and practice Q&As for CSE246.',
+    'Learn every CSE246 algorithm step by step with visual animations, simple C++ code, line-by-line explanations, and exam practice questions.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#FAF9F6] text-[#18181B]">
+      <body className="min-h-full bg-[#FBF8F3] text-[#29211B]">
         <StudyProgressProvider>
           <AppShell>{children}</AppShell>
         </StudyProgressProvider>

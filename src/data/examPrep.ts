@@ -1,18 +1,49 @@
 import {
   ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED,
   ADJ_LIST_CPP_WEIGHTED_UNDIRECTED,
+  ADJ_LIST_PSEUDOCODE,
+  getAdjListCodeExplanations,
   getAdjListCppCode,
 } from '@/algorithms/adjacencyList';
-import { BELLMAN_FORD_CPP_CODE } from '@/algorithms/bellmanFord';
-import { DIJKSTRA_CPP_CODE } from '@/algorithms/dijkstra';
-import { KMP_CPP_CODE } from '@/algorithms/kmpMatching';
-import { NAIVE_CPP_CODE } from '@/algorithms/naiveMatching';
-import { N_QUEENS_CPP } from '@/algorithms/nQueens';
 import {
+  BELLMAN_FORD_CODE_EXPLANATIONS,
+  BELLMAN_FORD_CPP_CODE,
+  BELLMAN_FORD_PSEUDOCODE,
+} from '@/algorithms/bellmanFord';
+import {
+  DIJKSTRA_CODE_EXPLANATIONS,
+  DIJKSTRA_CPP_CODE,
+  DIJKSTRA_PSEUDOCODE,
+} from '@/algorithms/dijkstra';
+import {
+  KMP_CODE_EXPLANATIONS,
+  KMP_CPP_CODE,
+  KMP_PSEUDOCODE,
+} from '@/algorithms/kmpMatching';
+import {
+  NAIVE_CODE_EXPLANATIONS,
+  NAIVE_CPP_CODE,
+  NAIVE_PSEUDOCODE,
+} from '@/algorithms/naiveMatching';
+import {
+  N_QUEENS_CODE_EXPLANATIONS,
+  N_QUEENS_CPP,
+  N_QUEENS_PSEUDOCODE,
+} from '@/algorithms/nQueens';
+import {
+  PERMUTATION_SWAP_CODE_EXPLANATIONS,
   PERMUTATION_SWAP_CPP,
+  PERMUTATION_SWAP_PSEUDOCODE,
+  PERMUTATION_USED_CODE_EXPLANATIONS,
   PERMUTATION_USED_CPP,
+  PERMUTATION_USED_PSEUDOCODE,
 } from '@/algorithms/permutation';
-import { PRIMS_CPP_CODE } from '@/algorithms/prims';
+import {
+  PRIMS_CODE_EXPLANATIONS,
+  PRIMS_CPP_CODE,
+  PRIMS_PSEUDOCODE,
+} from '@/algorithms/prims';
+import type { CodeBlockExplanation, CppCodeLine } from '@/types/simulation';
 
 export type DrillCategory = 'graphs' | 'backtracking' | 'strings';
 
@@ -20,7 +51,9 @@ export interface CodeDrillVariant {
   id: string;
   label: string;
   signature: string;
-  codeLines: string[];
+  codeLines: CppCodeLine[];
+  pseudocodeLines: string[];
+  codeExplanations: CodeBlockExplanation[];
 }
 
 export interface CodeDrillEntry {
@@ -31,6 +64,7 @@ export interface CodeDrillEntry {
   category: DrillCategory;
   lectureTag: string;
   goal: string;
+  summary3Steps: [string, string, string];
   dataStructures: string;
   timeComplexity: string;
   spaceComplexity: string;
@@ -48,13 +82,18 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-14',
     goal: 'Store V vertices and E edges in O(V + E) space and iterate over each vertex u’s incident neighbors in O(deg(u)) time.',
+    summary3Steps: [
+      'Create n empty vectors (`adj(n)`)—one neighbor bucket for each vertex.',
+      'For each input edge `(u, v, w)`, push `{v, w}` to `adj[u]` (and push `{u, w}` to `adj[v]` if undirected).',
+      'Loop `u = 0..n-1` and range-for over `adj[u]` to visit only actual neighbors.',
+    ],
     dataStructures:
       'vector<vector<int>> adj(n) (unweighted) or vector<vector<Edge>> adj(n) (weighted)',
     timeComplexity: 'O(V + E) build & traversal',
     spaceComplexity: 'O(V + E)',
     recallHints: [
       'Read n (vertices) and m (edges); allocate adj of size n.',
-      'For weighted graphs define struct Edge { int to, w; };.',
+      'For weighted graphs define struct Edge { int to, weight; };.',
       'Push (v, w) to adj[u]; for undirected graphs also push (u, w) to adj[v].',
       'Loop u = 0..n-1 and range-for over adj[u] to visit all neighbors.',
     ],
@@ -67,26 +106,34 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
       {
         id: 'adj-weighted-undir',
         label: 'Weighted Undirected',
-        signature: 'struct Edge { int to, w; }; vector<vector<Edge>> adj(n);',
+        signature: 'struct Edge { int to, weight; }; vector<vector<Edge>> adj(n);',
         codeLines: ADJ_LIST_CPP_WEIGHTED_UNDIRECTED,
+        pseudocodeLines: ADJ_LIST_PSEUDOCODE,
+        codeExplanations: getAdjListCodeExplanations(false, true),
       },
       {
         id: 'adj-weighted-dir',
         label: 'Weighted Directed',
-        signature: 'struct Edge { int to, w; }; vector<vector<Edge>> adj(n);',
+        signature: 'struct Edge { int to, weight; }; vector<vector<Edge>> adj(n);',
         codeLines: getAdjListCppCode(true, true),
+        pseudocodeLines: ADJ_LIST_PSEUDOCODE,
+        codeExplanations: getAdjListCodeExplanations(true, true),
       },
       {
         id: 'adj-unweighted-undir',
         label: 'Unweighted Undirected',
         signature: 'vector<vector<int>> adj(n);',
         codeLines: ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED,
+        pseudocodeLines: ADJ_LIST_PSEUDOCODE,
+        codeExplanations: getAdjListCodeExplanations(false, false),
       },
       {
         id: 'adj-unweighted-dir',
         label: 'Unweighted Directed',
         signature: 'vector<vector<int>> adj(n);',
         codeLines: getAdjListCppCode(true, false),
+        pseudocodeLines: ADJ_LIST_PSEUDOCODE,
+        codeExplanations: getAdjListCodeExplanations(true, false),
       },
     ],
   },
@@ -98,13 +145,18 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-15',
     goal: 'Grow a single Minimum Spanning Tree from start by repeatedly settling the minimum-key unvisited vertex crossing the MST cut.',
+    summary3Steps: [
+      'Start with `key = INT_MAX`, `inMST = false`, set `key[start] = 0`, and push `{start, 0}` into a min-heap.',
+      'Pop cheapest vertex `u`; skip with `if (inMST[u]) continue;`, otherwise mark `inMST[u] = true` and add `cur.w`.',
+      'For each neighbor `e` not in MST, if `e.w < key[e.to]`, update `key` and `parent`, then push to heap.',
+    ],
     dataStructures:
       'priority_queue<Node> (min-heap), vector<int> key, parent, vector<bool> inMST',
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
       'Define struct Node { int v, w; bool operator<(const Node& o) const { return w > o.w; } };.',
-      'Initialize key = INF, parent = -1, inMST = false; set key[start] = 0 and push {start, 0}.',
+      'Initialize key = INT_MAX, parent = -1, inMST = false; set key[start] = 0 and push {start, 0}.',
       'On pop: check if (inMST[u]) continue; to skip stale heap entries, then mark inMST[u] = true and add cur.w.',
       'For each neighbor e of u: if (!inMST[e.to] && e.w < key[e.to]), update key, parent, and push {e.to, e.w}.',
     ],
@@ -120,6 +172,8 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         signature:
           'struct Node { int v, w; bool operator<(const Node& o) const { return w > o.w; } };',
         codeLines: PRIMS_CPP_CODE,
+        pseudocodeLines: PRIMS_PSEUDOCODE,
+        codeExplanations: PRIMS_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -131,19 +185,24 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-16',
     goal: 'Compute shortest path distances from src to all vertices on graphs with non-negative edge weights.',
+    summary3Steps: [
+      'Initialize `dist(n, INT_MAX)`, set `dist[src] = 0`, and push `{src, 0}` into min-heap `pq`.',
+      'Pop `(u, d)` from `pq` and skip outdated copies immediately with `if (d > dist[u]) continue;`.',
+      'For every outgoing edge `u -> e.to`: if `dist[u] + e.w < dist[e.to]`, update `dist` & `parent` and push to `pq`.',
+    ],
     dataStructures:
       'vector<vector<Edge>> adj, priority_queue<Node> (min-heap), vector<int> dist, parent',
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Initialize dist[0..n-1] = INF (1e9), parent = -1; set dist[src] = 0 and push {src, 0}.',
-      'Pop Node cur = pq.top(); pq.pop(); let u = cur.v.',
-      'Skip stale entries immediately: if (cur.d > dist[u]) continue;.',
-      'For each outgoing edge e: if (dist[u] + e.w < dist[e.to]), update dist, parent, and push {e.to, dist[e.to]}.',
+      'Initialize dist[0..n-1] = INT_MAX, parent = -1; set dist[src] = 0 and push {src, 0}.',
+      'Pop u = pq.top().v, d = pq.top().d; pq.pop();.',
+      'Skip stale entries immediately: if (d > dist[u]) continue;.',
+      'For each outgoing edge e: if (dist[u] != INT_MAX && dist[u] + e.w < dist[e.to]), update dist, parent, and push {e.to, dist[e.to]}.',
     ],
     commonMistakes: [
-      'Forgetting `if (cur.d > dist[u]) continue;`, causing redundant scanning of outdated heap pairs.',
-      'Using INT_MAX as INF, which causes signed overflow on `dist[u] + e.w`.',
+      'Forgetting `if (d > dist[u]) continue;`, causing redundant scanning of outdated heap pairs.',
+      'Adding `INT_MAX + e.w` without checking `dist[u] != INT_MAX` (signed integer overflow!).',
       'Running Dijkstra on negative-weight edges (greedy settling locks suboptimal distances).',
     ],
     variants: [
@@ -153,6 +212,8 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         signature:
           'struct Node { int v, d; bool operator<(const Node& o) const { return d > o.d; } };',
         codeLines: DIJKSTRA_CPP_CODE,
+        pseudocodeLines: DIJKSTRA_PSEUDOCODE,
+        codeExplanations: DIJKSTRA_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -164,19 +225,24 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-16',
     goal: 'Compute single-source shortest paths supporting negative edge weights and detect any reachable negative-weight cycle.',
+    summary3Steps: [
+      'Store all directed edges in a flat `edges` list and set `dist(n, INT_MAX)` with `dist[src] = 0`.',
+      'Run `n - 1` outer passes relaxing every edge (guarded by `dist[e.u] != INT_MAX`).',
+      'Run one extra Pass V over all edges: if any distance STILL drops, report a negative-weight cycle.',
+    ],
     dataStructures:
       'struct Edge { int u, v, w; }, vector<Edge> edges, vector<int> dist, parent',
     timeComplexity: 'O(V · E)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Initialize dist = INF (1e9), parent = -1, dist[src] = 0.',
+      'Initialize dist = INT_MAX, parent = -1, dist[src] = 0.',
       'Run outer pass loop from 1 to n - 1 (exactly V - 1 passes).',
-      'Inside each pass, iterate every edge e: guard `dist[e.u] < INF` before relaxing `dist[e.u] + e.w < dist[e.v]`.',
+      'Inside each pass, iterate every edge e: guard `dist[e.u] != INT_MAX` before relaxing `dist[e.u] + e.w < dist[e.v]`.',
       'Run one more Pass V over all edges: if any edge can still relax, flag hasNegCycle = true.',
     ],
     commonMistakes: [
       'Running `pass <= n` in the main loop or `pass < n - 1` (off-by-one: must be `n - 1` relaxation passes + 1 separate check pass).',
-      'Omitting `dist[e.u] < INF`, allowing negative edges from unreachable vertices to relax `INF + w < INF`.',
+      'Omitting `dist[e.u] != INT_MAX`, allowing unreachable negative edges to overflow or produce false relaxations.',
       'Forgetting the V-th pass, missing negative-weight cycle detection.',
     ],
     variants: [
@@ -185,6 +251,8 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         label: 'C++ Edge-List Loop',
         signature: 'struct Edge { int u, v, w; }; vector<Edge> edges(m);',
         codeLines: BELLMAN_FORD_CPP_CODE,
+        pseudocodeLines: BELLMAN_FORD_PSEUDOCODE,
+        codeExplanations: BELLMAN_FORD_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -196,33 +264,42 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'backtracking',
     lectureTag: 'Backtracking',
     goal: 'Generate all n! distinct orderings of an array or string by recursively fixing one position at a time and restoring state.',
+    summary3Steps: [
+      'Base case: when `idx == s.size()`, print the complete permutation `s` and return.',
+      'Loop `i` from `idx` to `n - 1` and `swap(s[idx], s[i])` to lock character `i` into position `idx`.',
+      'Recurse on `idx + 1`, then run `swap(s[idx], s[i])` again right after to undo the choice (backtrack).',
+    ],
     dataStructures:
       'string& s + recursion index idx (Swap) OR vector<bool>& used + string& cur (Used-Array)',
     timeComplexity: 'O(n · n!)',
     spaceComplexity: 'O(n) recursion stack',
     recallHints: [
-      'Base case: if idx == s.size() (or cur.size() == s.size()), push result to out and return.',
+      'Base case: if idx == (int)s.size(), print s and return.',
       'Swap mode: loop i from idx to n - 1, swap(s[idx], s[i]), recurse(idx + 1), then swap back.',
       'Used mode: loop i from 0 to n - 1, skip if used[i], mark used[i] = true, push_back, recurse, pop_back, mark used[i] = false.',
     ],
     commonMistakes: [
       'Forgetting to undo `swap(s[idx], s[i])` or `used[i] = false; cur.pop_back();` on backtrack.',
       'In Swap mode, starting the loop at `i = 0` instead of `i = idx`.',
-      'Passing `s` by value when you meant reference (or mutating without restoring).',
+      'Passing `s` by value when trying to swap in place without restoring.',
     ],
     variants: [
       {
         id: 'perm-swap',
         label: 'Swap-in-Place',
-        signature: 'void permuteSwap(string& s, int idx, vector<string>& out)',
+        signature: 'void generatePermutations(string& s, int idx)',
         codeLines: PERMUTATION_SWAP_CPP,
+        pseudocodeLines: PERMUTATION_SWAP_PSEUDOCODE,
+        codeExplanations: PERMUTATION_SWAP_CODE_EXPLANATIONS,
       },
       {
         id: 'perm-used',
         label: 'Used-Boolean-Array',
         signature:
-          'void permuteUsed(const string& s, vector<bool>& used, string& cur, vector<string>& out)',
+          'void permuteUsed(const string& s, vector<bool>& used, string& cur)',
         codeLines: PERMUTATION_USED_CPP,
+        pseudocodeLines: PERMUTATION_USED_PSEUDOCODE,
+        codeExplanations: PERMUTATION_USED_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -233,29 +310,36 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     route: '/backtracking/n-queens',
     category: 'backtracking',
     lectureTag: 'Backtracking',
-    goal: 'Place N queens on an N x N board (one per row) with O(1) column and diagonal conflict pruning.',
+    goal: 'Place N queens on an N x N board (one per row) checking column, upper-left diagonal, and upper-right diagonal.',
+    summary3Steps: [
+      'Base case: if `row == n`, all `n` queens sit safely on the board—save `board` and return.',
+      'For `col = 0..n-1`, call `isSafe(board, row, col, n)` to check straight up, upper-left, and upper-right diagonals.',
+      'If safe: set `board[row][col] = \'Q\'`, call `solve(row + 1)`, and then reset `board[row][col] = \'.\'`.',
+    ],
     dataStructures:
-      'vector<int> board(n, -1), vector<bool> cols(n), d1(2n - 1), d2(2n - 1)',
+      'vector<string> board(n, string(n, \'.\')) with isSafe() (or O(1) cols/d1/d2 trackers)',
     timeComplexity: 'O(N!)',
-    spaceComplexity: 'O(N)',
+    spaceComplexity: 'O(N^2) board / O(N) stack',
     recallHints: [
-      'Base case: if row == n, record board into sols and return.',
-      'isSafe(row, col): check !cols[col] && !d1[row - col + n - 1] && !d2[row + col].',
-      'If safe: set board[row] = col and mark cols, d1, d2 true, then call solve(row + 1).',
-      'After returning: unmark cols, d1, d2 false and reset board[row] = -1 (backtrack).',
+      'isSafe: scan straight up (col), upper-left (r--, c--), and upper-right (r--, c++).',
+      'Base case: if (row == n), push board into sols and return.',
+      'Try col = 0..n-1: if isSafe, set board[row][col] = \'Q\', call solve(row + 1).',
+      'Backtrack right after returning: set board[row][col] = \'.\'.',
     ],
     commonMistakes: [
-      'Indexing d1[row - col] directly without `+ (n - 1)` offset (negative array index out of bounds!).',
-      'Sizing d1 or d2 to `n` instead of `2 * n - 1`.',
-      'Forgetting to reset cols/d1/d2 back to false after the recursive call.',
+      'Forgetting `board[row][col] = \'.\';` on backtrack, leaving ghost queens behind.',
+      'Stopping the upward diagonal loops too early or letting `c` go below `0` / `>= n`.',
+      'Checking downward rows (`r > row`) needlessly—no queens exist below `row` yet!',
     ],
     variants: [
       {
         id: 'nqueens-cpp',
-        label: 'All Solutions (O(1) isSafe)',
+        label: 'Clear Board Grid (isSafe + solve)',
         signature:
-          'void solve(int row, int n, vector<int>& board, vector<bool>& cols, vector<bool>& d1, vector<bool>& d2, vector<vector<int>>& sols)',
+          'bool isSafe(const vector<string>& board, int row, int col, int n); void solve(int row, int n, vector<string>& board, ...);',
         codeLines: N_QUEENS_CPP,
+        pseudocodeLines: N_QUEENS_PSEUDOCODE,
+        codeExplanations: N_QUEENS_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -266,26 +350,33 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     route: '/strings/naive',
     category: 'strings',
     lectureTag: 'Strings',
-    goal: 'Find all occurrences of pattern P (length m) in text T (length n) by testing every shift s = 0 .. n - m.',
-    dataStructures: 'const string& t, const string& p, vector<int> matches',
+    goal: 'Find all occurrences of pattern (length m) in text (length n) by testing every starting index i = 0 .. n - m.',
+    summary3Steps: [
+      'Cast text length `n` and pattern length `m` to signed `int` and loop outer start index `i` from `0` to `n - m`.',
+      'Inner loop checks `text[i + j] != pattern[j]` from `j = 0..m-1` and `break`s immediately on mismatch.',
+      'After the inner loop, if `j == m` (never broke), append `i` to `matches`.',
+    ],
+    dataStructures: 'const string& text, const string& pattern, vector<int> matches',
     timeComplexity: 'Best O(n) · Worst O((n - m + 1) · m)',
     spaceComplexity: 'O(1) auxiliary',
     recallHints: [
-      'Compute n = t.size(), m = p.size(); loop s from 0 to n - m inclusive.',
-      'Set j = 0; advance while (j < m && t[s + j] == p[j]) j++;.',
-      'If j == m after the inner while loop, push s into matches.',
+      'Compute int n = (int)text.size(), m = (int)pattern.size(); loop i = 0 .. n - m inclusive.',
+      'Declare int j = 0 before inner loop: for (; j < m; j++) break if text[i + j] != pattern[j].',
+      'If j == m right after inner loop, push_back(i) into matches.',
     ],
     commonMistakes: [
-      'Writing `s < n - m` instead of `s <= n - m`, missing a match at the very end of T.',
-      'Checking `t[s + j] == p[j]` before `j < m` in the while condition (out-of-bounds read on match).',
-      'Forgetting edge case `m > n` (unsigned `size() - size()` underflows if you do not cast to `int`!).',
+      'Writing `i < n - m` instead of `i <= n - m`, missing a match at the very end of text.',
+      'Forgetting `(int)` cast on `.size()`: unsigned `n - m` underflows when `m > n`!',
+      'Not keeping `j` declared outside the inner `for` loop when checking `if (j == m)`.',
     ],
     variants: [
       {
         id: 'naive-cpp',
-        label: 'C++ Sliding Shift',
-        signature: 'vector<int> naiveMatch(const string& t, const string& p)',
+        label: 'C++ Nested Loop',
+        signature: 'vector<int> naiveSearch(const string& text, const string& pattern)',
         codeLines: NAIVE_CPP_CODE,
+        pseudocodeLines: NAIVE_PSEUDOCODE,
+        codeExplanations: NAIVE_CODE_EXPLANATIONS,
       },
     ],
   },
@@ -296,14 +387,19 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     route: '/strings/kmp',
     category: 'strings',
     lectureTag: 'Strings',
-    goal: 'Find all occurrences of P in T in strict linear O(n + m) time without ever moving text pointer i backward.',
+    goal: 'Find all occurrences of pattern in text in strict linear O(n + m) time without ever moving text pointer i backward.',
+    summary3Steps: [
+      'Build `lps[]` in O(m): on match `len++, lps[i]=len, i++`; on mismatch with `len != 0`, fall back `len = lps[len - 1]` (keep `i`!).',
+      'Scan text with `i` and pattern with `j`: on match `i++, j++`; when `j == m`, save match `i - j` and set `j = lps[j - 1]`.',
+      'On mismatch during scan: if `j != 0` jump `j = lps[j - 1]` (`i` stays fixed); else just `i++`.',
+    ],
     dataStructures: 'vector<int> lps(m, 0), pointers len, i, j',
     timeComplexity: 'O(n + m)',
     spaceComplexity: 'O(m)',
     recallHints: [
-      'buildLPS: lps[0] = 0, len = 0, i = 1; while i < m, match sets lps[i++] = ++len.',
-      'buildLPS mismatch: if len != 0 set len = lps[len - 1] (do NOT increment i); else lps[i++] = 0.',
-      'kmpSearch: on t[i] == p[j], i++, j++; if j == m record i - j and set j = lps[j - 1].',
+      'buildLPS: lps[0] = 0, len = 0, i = 1; while i < m, match sets len++; lps[i] = len; i++;.',
+      'buildLPS mismatch: if len != 0 set len = lps[len - 1] (do NOT increment i); else lps[i] = 0; i++;.',
+      'kmpSearch: on text[i] == pattern[j], i++, j++; if j == m record i - j and set j = lps[j - 1].',
       'kmpSearch mismatch: if j != 0 set j = lps[j - 1] (keep i fixed); else i++.',
     ],
     commonMistakes: [
@@ -316,15 +412,20 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         id: 'kmp-cpp',
         label: 'buildLPS + kmpSearch',
         signature:
-          'vector<int> buildLPS(const string& p); vector<int> kmpSearch(const string& t, const string& p);',
+          'vector<int> buildLPS(const string& pattern); vector<int> kmpSearch(const string& text, const string& pattern);',
         codeLines: KMP_CPP_CODE,
+        pseudocodeLines: KMP_PSEUDOCODE,
+        codeExplanations: KMP_CODE_EXPLANATIONS,
       },
     ],
   },
 ];
 
+import type { ModuleCategoryId } from '@/types/syllabus';
+
 export interface CheatSheetRow {
   topicId: string;
+  moduleId: ModuleCategoryId;
   title: string;
   route: string;
   isCodeTopic: boolean;
@@ -335,9 +436,68 @@ export interface CheatSheetRow {
   keyExamTrap: string;
 }
 
+export interface GoldenExamRule {
+  number: number;
+  topic: string;
+  mistake: string;
+  fix: string;
+}
+
+export const NIGHT_BEFORE_GOLDEN_RULES: GoldenExamRule[] = [
+  {
+    number: 1,
+    topic: 'Adjacency List (Undirected)',
+    mistake: 'Only pushing `adj[u].push_back({v, w})` and forgetting the reverse edge.',
+    fix: 'Always add BOTH `adj[u].push_back({v, w});` AND `adj[v].push_back({u, w});` for undirected graphs.',
+  },
+  {
+    number: 2,
+    topic: 'Prim’s Min-Heap C++',
+    mistake: 'Writing `return w < o.w;` in `operator<` or omitting `if (inMST[u]) continue;`.',
+    fix: 'Flip comparison (`return w > o.w;`) for a min-heap, and skip stale duplicates immediately after `pq.pop()`.',
+  },
+  {
+    number: 3,
+    topic: 'Dijkstra’s Algorithm',
+    mistake: 'Omitting `if (d > dist[u]) continue;`, overflowing `INT_MAX + w`, or trusting it on negative edges.',
+    fix: 'Guard `dist[u] != INT_MAX`, skip stale copies with `d > dist[u]`, and NEVER use Dijkstra when negative weights exist.',
+  },
+  {
+    number: 4,
+    topic: 'Bellman–Ford',
+    mistake: 'Running the wrong number of passes or relaxing edges from unreachable `INF` vertices.',
+    fix: 'Run `V - 1` outer relaxation passes guarded by `dist[e.u] != INT_MAX`, plus ONE separate Pass `V` check for negative cycles.',
+  },
+  {
+    number: 5,
+    topic: 'Floyd–Warshall',
+    mistake: 'Putting `i` or `j` as the outermost loop instead of intermediate vertex `k`.',
+    fix: 'Always write loops in order `k -> i -> j`, and check diagonal `D[i][i] < 0` for negative cycles.',
+  },
+  {
+    number: 6,
+    topic: 'Backtracking Undo Step',
+    mistake: 'Modifying `s`, `board`, `used[]`, or `color[]` before recursing and forgetting to restore it after.',
+    fix: 'Every choice (`swap`, `\'Q\'`, `used[i]=true`, `color[v]=c`) MUST have a matching undo immediately after the recursive call.',
+  },
+  {
+    number: 7,
+    topic: '0/1 Knapsack Branch & Bound',
+    mistake: 'Computing Upper Bounds before sorting items, or allowing fractional items in the final solution.',
+    fix: 'Sort items descending by `v[i] / w[i]` FIRST; fractions belong ONLY inside `upperBound`, never in `bestProfit`.',
+  },
+  {
+    number: 8,
+    topic: 'KMP & Complexity (NP)',
+    mistake: 'Resetting `len = 0` in KMP on mismatch, or writing "NP means Not Polynomial".',
+    fix: 'In KMP fall back with `len = lps[len - 1]` (keep `i` fixed!). In NP-Complete proofs, show `X ∈ NP` (fast verifier) + reduce known NPC `Y <=_p X`.',
+  },
+];
+
 export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   {
     topicId: 'adjacency-list',
+    moduleId: 'module-1',
     title: 'Adjacency List',
     route: '/graphs/adjacency-list',
     isCodeTopic: true,
@@ -349,6 +509,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'kruskal',
+    moduleId: 'module-1',
     title: "Kruskal's Algorithm",
     route: '/graphs/kruskal',
     isCodeTopic: false,
@@ -360,6 +521,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'prims',
+    moduleId: 'module-1',
     title: "Prim's Algorithm",
     route: '/graphs/prims',
     isCodeTopic: true,
@@ -371,6 +533,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'dijkstra',
+    moduleId: 'module-2',
     title: "Dijkstra's Algorithm",
     route: '/graphs/dijkstra',
     isCodeTopic: true,
@@ -378,10 +541,11 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     negWeightsOrCycles: 'FAILS on negative edges; handles positive cycles',
-    keyExamTrap: 'Always include `if (cur.d > dist[u]) continue;` and use INF = 1e9.',
+    keyExamTrap: 'Always include `if (d > dist[u]) continue;` and check `dist[u] != INT_MAX`.',
   },
   {
     topicId: 'bellman-ford',
+    moduleId: 'module-2',
     title: 'Bellman–Ford Algorithm',
     route: '/graphs/bellman-ford',
     isCodeTopic: true,
@@ -389,10 +553,11 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     timeComplexity: 'O(V · E)',
     spaceComplexity: 'O(V + E)',
     negWeightsOrCycles: 'Handles negative weights; detects neg cycles on Pass V',
-    keyExamTrap: 'Guard with `dist[e.u] < INF` and run V - 1 passes + Pass V check.',
+    keyExamTrap: 'Guard with `dist[e.u] != INT_MAX` and run V - 1 passes + Pass V check.',
   },
   {
     topicId: 'floyd-warshall',
+    moduleId: 'module-2',
     title: 'Floyd–Warshall Algorithm',
     route: '/graphs/floyd-warshall',
     isCodeTopic: false,
@@ -404,6 +569,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'permutation',
+    moduleId: 'module-3',
     title: 'Permutation Generation',
     route: '/backtracking/permutation',
     isCodeTopic: true,
@@ -415,17 +581,19 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'n-queens',
+    moduleId: 'module-3',
     title: 'N-Queens Problem',
     route: '/backtracking/n-queens',
     isCodeTopic: true,
     paradigm: 'Backtracking',
     timeComplexity: 'O(N!)',
-    spaceComplexity: 'O(N)',
+    spaceComplexity: 'O(N^2) board / O(N) stack',
     negWeightsOrCycles: 'N/A (prunes col & diagonals)',
-    keyExamTrap: 'Shift main diagonal `row - col` by `+ (N - 1)` to avoid negative index.',
+    keyExamTrap: 'Check col, upper-left & upper-right diagonals; reset `board[row][col] = \'.\'`.',
   },
   {
     topicId: 'graph-coloring',
+    moduleId: 'module-3',
     title: 'Graph Coloring / m-Coloring',
     route: '/backtracking/graph-coloring',
     isCodeTopic: false,
@@ -437,6 +605,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'knapsack-bb',
+    moduleId: 'module-3',
     title: '0/1 Knapsack Branch & Bound',
     route: '/branch-and-bound/knapsack',
     isCodeTopic: false,
@@ -448,6 +617,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'naive-matching',
+    moduleId: 'module-4',
     title: 'Naive Pattern Matching',
     route: '/strings/naive',
     isCodeTopic: true,
@@ -455,10 +625,11 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     timeComplexity: 'Best O(n) · Worst O(n · m)',
     spaceComplexity: 'O(1)',
     negWeightsOrCycles: 'N/A',
-    keyExamTrap: 'Outer loop is `s <= n - m` inclusive; worst case is T=A^n, P=A^(m-1)B.',
+    keyExamTrap: 'Outer loop is `i <= n - m` inclusive; worst case is T=A^n, P=A^(m-1)B.',
   },
   {
     topicId: 'kmp',
+    moduleId: 'module-4',
     title: 'KMP Pattern Matching',
     route: '/strings/kmp',
     isCodeTopic: true,
@@ -470,6 +641,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'complexity-classes',
+    moduleId: 'module-4',
     title: 'P / NP / NP-Hard / NP-Complete',
     route: '/complexity/classes',
     isCodeTopic: false,
@@ -481,6 +653,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
   },
   {
     topicId: 'three-sat',
+    moduleId: 'module-4',
     title: '3-SAT Problem & State-Space Tree',
     route: '/complexity/three-sat',
     isCodeTopic: false,

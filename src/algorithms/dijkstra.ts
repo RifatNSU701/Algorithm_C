@@ -1,6 +1,11 @@
 import type { GraphEdgeSpec, GraphNodeSpec } from '@/data/graphs';
 import type { EdgeVisualState } from '@/components/visualizers/GraphCanvas';
-import type { SemanticState, SimulationStep } from '@/types/simulation';
+import type {
+  CodeBlockExplanation,
+  CppCodeLine,
+  SemanticState,
+  SimulationStep,
+} from '@/types/simulation';
 
 export interface DijkstraPqItem {
   vertex: number;
@@ -37,70 +42,118 @@ export interface DijkstraState {
 }
 
 export const DIJKSTRA_PSEUDOCODE: string[] = [
-  'function Dijkstra(n, adj, src):',
-  '  dist[0..n-1] <- INF; parent[0..n-1] <- -1; settled <- false',
-  '  dist[src] <- 0; pq.push((0, src))',
-  '  while pq is not empty:',
-  '    (d, u) <- pq.pop_min()',
-  '    if d > dist[u] or settled[u]: continue',
-  '    settled[u] <- true',
-  '    for each (v, w) in adj[u]:',
-  '      if not settled[v] and dist[u] + w < dist[v]:',
-  '        dist[v] <- dist[u] + w',
-  '        parent[v] <- u',
-  '        pq.push((dist[v], v))',
-  '  return dist, parent',
+  'Algorithm Dijkstra(n, adj, src):',
+  '  Set dist[0..n-1] = INF, parent[0..n-1] = -1, settled = false',
+  '  Set dist[src] = 0 and push (0, src) into min-heap pq',
+  '  While pq is not empty:',
+  '    Pop closest vertex pair (d, u) from pq',
+  '    If d > dist[u] or settled[u]: skip (stale heap copy)',
+  '    Mark settled[u] = true',
+  '    For each outgoing edge (u -> v, weight w):',
+  '      If not settled[v] and dist[u] + w < dist[v]:',
+  '        Update dist[v] = dist[u] + w',
+  '        Update parent[v] = u',
+  '        Push (dist[v], v) into min-heap pq',
+  '  Return final dist[] distances and parent[] tree',
 ];
 
-export const DIJKSTRA_CPP_CODE: string[] = [
-  '#include <iostream>',
-  '#include <vector>',
-  '#include <queue>',
-  'using namespace std;',
-  '',
-  'struct Edge {',
-  '    int to, w;',
-  '};',
-  '',
-  'struct Node {',
-  '    int v, d;',
-  '    bool operator<(const Node& o) const {',
-  '        return d > o.d;',
-  '    }',
-  '};',
-  '',
-  'int main() {',
-  '    int n, m, src;',
-  '    cin >> n >> m >> src;',
-  '    vector<vector<Edge>> adj(n);',
-  '    for (int i = 0; i < m; i++) {',
-  '        int u, v, w;',
-  '        cin >> u >> v >> w;',
-  '        adj[u].push_back({v, w});',
-  '    }',
-  '    const int INF = 1e9;',
-  '    vector<int> dist(n, INF), parent(n, -1);',
-  '    priority_queue<Node> pq;',
-  '    dist[src] = 0;',
-  '    pq.push({src, 0});',
-  '    while (!pq.empty()) {',
-  '        Node cur = pq.top();',
-  '        pq.pop();',
-  '        int u = cur.v;',
-  '        if (cur.d > dist[u]) continue;',
-  '        for (const Edge& e : adj[u]) {',
-  '            if (dist[u] + e.w < dist[e.to]) {',
-  '                dist[e.to] = dist[u] + e.w;',
-  '                parent[e.to] = u;',
-  '                pq.push({e.to, dist[e.to]});',
-  '            }',
-  '        }',
-  '    }',
-  '    for (int i = 0; i < n; i++) {',
-  '        cout << dist[i] << "\\n";',
-  '    }',
-  '    return 0;',
-  '}',
+export const DIJKSTRA_CPP_CODE: CppCodeLine[] = [
+  { code: '#include <iostream>', comment: 'For cin and cout' },
+  { code: '#include <vector>' },
+  { code: '#include <queue>', comment: 'For priority_queue min-heap' },
+  { code: '#include <climits>', comment: 'Gives us INT_MAX for "infinity"' },
+  { code: 'using namespace std;' },
+  { code: '' },
+  { code: 'struct Edge {', comment: 'Outgoing directed edge in adj[u]' },
+  { code: '    int to, w;' },
+  { code: '};' },
+  { code: '' },
+  { code: 'struct Node {', comment: 'Heap entry holding vertex v and distance d' },
+  { code: '    int v, d;' },
+  { code: '    bool operator<(const Node& o) const {' },
+  { code: '        return d > o.d;', comment: 'Flip < so smallest distance d pops first' },
+  { code: '    }' },
+  { code: '};' },
+  { code: '' },
+  { code: 'int main() {' },
+  { code: '    int n, m, src;', comment: 'Vertices, edges, and source vertex' },
+  { code: '    cin >> n >> m >> src;' },
+  { code: '    vector<vector<Edge>> adj(n);' },
+  { code: '    for (int i = 0; i < m; i++) {' },
+  { code: '        int u, v, w;' },
+  { code: '        cin >> u >> v >> w;' },
+  { code: '        adj[u].push_back({v, w});', comment: 'Add directed edge u -> v' },
+  { code: '    }' },
+  { code: '    vector<int> dist(n, INT_MAX);', comment: 'Every distance starts at "infinity"' },
+  { code: '    vector<int> parent(n, -1);', comment: 'Reconstructs shortest paths later' },
+  { code: '    priority_queue<Node> pq;' },
+  { code: '    dist[src] = 0;', comment: 'Distance from source to itself is 0' },
+  { code: '    pq.push({src, 0});' },
+  { code: '    while (!pq.empty()) {' },
+  { code: '        int u = pq.top().v;', comment: 'Read closest candidate vertex' },
+  { code: '        int d = pq.top().d;', comment: 'Read the distance stored in this heap entry' },
+  { code: '        pq.pop();' },
+  { code: '        if (d > dist[u]) continue;', comment: 'Stale entry! A better path to u already finished' },
+  { code: '        for (const Edge& e : adj[u]) {' },
+  { code: '            if (dist[u] != INT_MAX && dist[u] + e.w < dist[e.to]) {' },
+  { code: '                dist[e.to] = dist[u] + e.w;', comment: 'Relax: path via u is shorter!' },
+  { code: '                parent[e.to] = u;' },
+  { code: '                pq.push({e.to, dist[e.to]});', comment: 'Push improved distance (old stays stale)' },
+  { code: '            }' },
+  { code: '        }' },
+  { code: '    }' },
+  { code: '    for (int i = 0; i < n; i++) {' },
+  { code: '        if (dist[i] == INT_MAX) cout << i << ": INF\\n";' },
+  { code: '        else cout << i << ": " << dist[i] << "\\n";' },
+  { code: '    }' },
+  { code: '    return 0;' },
+  { code: '}' },
+];
+
+export const DIJKSTRA_CODE_EXPLANATIONS: CodeBlockExplanation[] = [
+  {
+    id: 'dijk-minheap',
+    title: 'Min-Heap Node Comparator',
+    lineRange: [11, 16],
+    explanation:
+      'Because C++ std::priority_queue pops the largest element by default, `return d > o.d;` reverses the ordering so the vertex with the smallest distance d is always popped first.',
+    examTrap:
+      'Forgetting `d > o.d` turns pq into a max-heap, visiting farthest vertices first and destroying Dijkstra’s greedy correctness!',
+  },
+  {
+    id: 'dijk-init',
+    title: 'Initialize dist[] to INT_MAX & Push Source',
+    lineRange: [27, 31],
+    explanation:
+      'Set every distance to INT_MAX (unreachable) except dist[src] = 0. Pushing {src, 0} seeds the greedy frontier.',
+    examTrap:
+      'If using INT_MAX directly in addition (`dist[u] + e.w`), always keep `dist[u] != INT_MAX` (or use `1e9`) so signed addition never overflows to a negative number.',
+  },
+  {
+    id: 'dijk-stale',
+    title: 'Why `if (d > dist[u]) continue;` Matters',
+    lineRange: [32, 36],
+    explanation:
+      'C++ priority_queue cannot edit an existing heap entry when a shorter path to u is discovered—so we push a NEW smaller `{u, newDist}` pair instead. Later, when the older larger `{u, oldDist}` copy finally pops, `d > dist[u]` catches and skips it immediately.',
+    examTrap:
+      'Omitting this check re-scans all edges of u with an outdated distance (wasting time up to O(VE)).',
+  },
+  {
+    id: 'dijk-relax',
+    title: 'Relax Outgoing Edges',
+    lineRange: [37, 43],
+    explanation:
+      'For each outgoing edge u -> e.to, check if taking the path through u (`dist[u] + e.w`) beats the best distance known for `e.to`. If yes, update dist, record parent, and push to pq.',
+    examTrap:
+      'Dijkstra only guarantees optimal paths when ALL edge weights are >= 0. A negative edge can improve an already-popped vertex later.',
+  },
+  {
+    id: 'dijk-output',
+    title: 'Print Shortest Distances',
+    lineRange: [45, 49],
+    explanation:
+      'Print the shortest distance from src to every vertex 0..n-1, formatting INT_MAX cleanly as INF if a vertex was unreachable.',
+  },
 ];
 
 function reconstructPath(
@@ -243,7 +296,7 @@ export function generateDijkstraSteps(
     title: `Initialize Dijkstra from Source Vertex ${src}`,
     explanation: `Set dist[] = INF, parent[] = -1. Set dist[${src}] = 0 and push {${src}, 0} into the min-priority queue.`,
     activePseudocodeLines: [1, 2, 3],
-    activeCodeLines: [26, 27, 28, 29, 30],
+    activeCodeLines: [27, 28, 29, 30, 31],
     state: {
       sourceVertex: src,
       pq: pqSnapshot(),
@@ -273,7 +326,7 @@ export function generateDijkstraSteps(
         title: `Skip Outdated Heap Entry {v=${u}, d=${cur.dist}}`,
         explanation: `Popped {${u}, ${cur.dist}}, which is stale because dist[${u}] is already ${dist[u]} (cur.d > dist[${u}]). Execute continue.`,
         activePseudocodeLines: [4, 5, 6],
-        activeCodeLines: [32, 33, 34, 35],
+        activeCodeLines: [32, 33, 34, 35, 36],
         state: {
           sourceVertex: src,
           pq: pqSnapshot(),
@@ -329,7 +382,7 @@ export function generateDijkstraSteps(
           title: `Greedy Failure on Negative Edge (${u} -> ${v}, w=${w})`,
           explanation: `dist[${u}] + (${w}) = ${candidate} < dist[${v}] (${dist[v]}), yet vertex ${v} was already locked as settled! Dijkstra's greedy assumption breaks on negative edges.`,
           activePseudocodeLines: [8, 9],
-          activeCodeLines: [36, 37],
+          activeCodeLines: [37, 38],
           state: {
             sourceVertex: src,
             pq: pqSnapshot(),
@@ -361,7 +414,7 @@ export function generateDijkstraSteps(
           title: `Relax (${u} -> ${v}): dist[${v}] updated ${oldDistStr} -> ${candidate}`,
           explanation: `Check dist[${u}] + w = ${dist[u]} + ${w} = ${candidate} < ${oldDistStr}. Update dist[${v}] = ${candidate}, parent[${v}] = ${u}, and push {${v}, ${candidate}}.`,
           activePseudocodeLines: [8, 9, 10, 11, 12],
-          activeCodeLines: [36, 37, 38, 39, 40],
+          activeCodeLines: [37, 38, 39, 40, 41],
           state: {
             sourceVertex: src,
             pq: pqSnapshot(),
@@ -382,10 +435,10 @@ export function generateDijkstraSteps(
 
         steps.push({
           stepIndex: steps.length,
-          title: `Inspect (${u} -> ${v}): No Relaxation`,
-          explanation: `Check dist[${u}] + w = ${dist[u]} + ${w} = ${candidate} >= dist[${v}] (${oldDistStr}); keep existing dist[${v}] = ${oldDistStr}.`,
+          title: `Keep Current Distance to Vertex ${v} (No Shorter Path)`,
+          explanation: `No shorter path to Vertex ${v}: ${dist[u]} + ${w} = ${candidate} is not better than current distance ${oldDistStr}, so keep ${oldDistStr}.`,
           activePseudocodeLines: [8, 9],
-          activeCodeLines: [36, 37],
+          activeCodeLines: [37, 38],
           state: {
             sourceVertex: src,
             pq: pqSnapshot(),
@@ -414,7 +467,7 @@ export function generateDijkstraSteps(
         ? `Min-heap is empty, but negative edge weights caused suboptimal locked distances for vertex ${Array.from(suboptimalLocked).join(', ')}. Use Bellman–Ford instead.`
         : `Min-heap is empty. Shortest distances and parent[] paths from vertex ${src} are finalized.`,
     activePseudocodeLines: [13],
-    activeCodeLines: [44, 45, 47],
+    activeCodeLines: [45, 46, 47, 49],
     state: {
       sourceVertex: src,
       pq: [],

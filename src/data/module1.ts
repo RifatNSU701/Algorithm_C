@@ -3,14 +3,14 @@ import type { TopicStudyData } from '@/types/study';
 export const ADJACENCY_LIST_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'An Adjacency List stores a graph as an array of V dynamic lists (vector<vector<...>> in C++), where adj[u] holds only the edges incident to vertex u rather than allocating V^2 matrix slots.',
+      'An Adjacency List stores a graph as one small dynamic list per vertex instead of a huge V x V grid, saving massive memory on sparse graphs.',
     keyIdea:
-      'Total memory is Theta(V + E): V vector headers plus E entries (directed) or 2E entries (undirected). Scanning every edge in BFS, DFS, Prim, or Dijkstra takes O(V + E) instead of O(V^2).',
+      'Think of a contacts list on your phone: instead of saving a giant spreadsheet of every person on Earth with "Yes/No" blanks, each person keeps a short list of only their actual friends.',
     stepsOverview: [
-      'Allocate vector<vector<int>> adj(n) (unweighted) or vector<vector<Edge>> adj(n) (weighted) of size n.',
-      'For each of the m input edges (u, v, w), append v (or {v, w}) to adj[u].',
-      'If the graph is undirected, also append u (or {u, w}) to adj[v] so symmetry holds.',
-      'Traverse neighbors of any vertex u in O(deg(u)) time using a range-based for loop over adj[u].',
+      'Create n empty lists: vector<vector<int>> adj(n) or vector<vector<Edge>> adj(n).',
+      'Read each edge (u, v, w) and push {v, w} into adj[u].',
+      'If the graph is undirected, also push {u, w} into adj[v].',
+      'Loop through adj[u] to visit only u’s real neighbors in O(deg(u)) time.',
     ],
     pitfalls: [
       'Forgetting the second push_back(u) on undirected graphs turns the structure into a directed graph.',
@@ -21,10 +21,12 @@ export const ADJACENCY_LIST_STUDY_DATA: TopicStudyData = {
   complexity: {
     best: 'O(V + E)',
     average: 'O(V + E) build & full traversal',
-    worst: 'O(deg(u)) edge existence query',
+    worst: 'O(V + E) build · O(deg(u)) edge check',
     space: 'O(V + E) (vs O(V^2) Matrix)',
+    keyConstraint: 'Supports directed, undirected, positive, or negative weights; checking if one edge (u, v) exists takes O(deg(u)).',
+    examRelevance: 'Required foundational C++ input representation for BFS, DFS, Prim, and Dijkstra.',
     notes:
-      'Directed graphs store E entries across all lists; undirected graphs store 2E entries (sum of degrees = 2E).',
+      'Directed graphs store E entries across all lists; undirected graphs store 2E entries (Handshaking Lemma).',
   },
   dryRun: {
     title: 'Worked Trace: Undirected Weighted Graph (5V, 6E)',
@@ -78,14 +80,14 @@ export const ADJACENCY_LIST_STUDY_DATA: TopicStudyData = {
       marks: '5 Marks',
       question:
         'Write the clean C++ STL structure and input loop for a weighted directed graph with n vertices (0-indexed) and m edges.',
-      hint: 'Define struct Edge { int to, w; }; and push only into adj[u].',
+      hint: 'Define struct Edge { int to, weight; }; and push only into adj[u].',
       solutionSteps: [
-        'Declare struct Edge { int to, w; }; above main().',
+        'Declare struct Edge { int to, weight; }; above main().',
         'Initialize vector<vector<Edge>> adj(n); after reading n and m.',
         'Loop m times reading int u, v, w; and execute adj[u].push_back({v, w}); (no reverse push since directed).',
       ],
       finalAnswer:
-        'struct Edge { int to, w; }; vector<vector<Edge>> adj(n); with adj[u].push_back({v, w}); inside the m-edge loop.',
+        'struct Edge { int to, weight; }; vector<vector<Edge>> adj(n); with adj[u].push_back({v, w}); inside the m-edge loop.',
     },
     {
       id: 'adj-q4',
@@ -107,15 +109,14 @@ export const ADJACENCY_LIST_STUDY_DATA: TopicStudyData = {
 export const KRUSKAL_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      "Kruskal's algorithm builds a Minimum Spanning Tree (MST) globally by sorting all edges by increasing weight and greedily adding each edge that connects two distinct connected components (no cycle).",
+      "Kruskal's algorithm finds the cheapest way to connect all vertices without any loops by picking the lightest available edge one by one across the whole graph.",
     keyIdea:
-      'Every edge added by Kruskal is guaranteed to be a light edge crossing the cut between its two components (Cut Property). Any skipped edge is the heaviest edge on the cycle formed inside one component (Cycle Property).',
+      'Imagine connecting islands with fiber-optic cables on a tight budget: sort every possible bridge from cheapest to most expensive, buy the cheapest bridge that joins two disconnected island groups (Cut Property), and skip bridges between already-connected islands (Cycle Property).',
     stepsOverview: [
-      'Initialize a Disjoint Set Union (DSU) with V singleton sets: parent[i] = i, rank[i] = 0.',
-      'Sort all E edges in non-decreasing order of weight w.',
-      'For each edge (u, v, w), call find(u) and find(v) with path compression.',
-      'If find(u) != find(v), accept the edge into the MST, add w to total weight, and unionByRank(u, v). Otherwise reject it as a cycle.',
-      'Stop early as soon as V - 1 edges have been added to the MST.',
+      'Put each vertex v in its own Disjoint Set (parent[v] = v, rank[v] = 0).',
+      'Sort all E edges ascending by weight w.',
+      'Pick the next cheapest edge (u, v): check find(u) != find(v).',
+      'If roots differ, add edge to MST and union(u, v); stop once V - 1 edges are picked.',
     ],
     pitfalls: [
       'Always sort ALL edges first; skipping the sort step violates the greedy safe-edge guarantee.',
@@ -128,6 +129,8 @@ export const KRUSKAL_STUDY_DATA: TopicStudyData = {
     average: 'O(E log E)',
     worst: 'O(E log E)',
     space: 'O(V + E)',
+    keyConstraint: 'Works with negative edge weights too; undirected graphs only (returns a spanning forest if disconnected).',
+    examRelevance: 'Classic dry-run trace question testing sorted edge selection plus Cut/Cycle Property proofs.',
     notes:
       'Sorting E edges costs O(E log E) = O(E log V). All DSU operations together take O(E · alpha(V)) ≈ O(E).',
   },
@@ -214,14 +217,14 @@ export const KRUSKAL_STUDY_DATA: TopicStudyData = {
 export const PRIMS_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      "Prim's algorithm grows a single Minimum Spanning Tree starting from a chosen root vertex. At every step, it settles the unvisited vertex u with minimum connection cost key[u] to the current tree.",
+      "Prim's algorithm grows one connected Minimum Spanning Tree outward from a single starting vertex by always grabbing the cheapest wire reaching an outside vertex.",
     keyIdea:
-      'The settled set S and remaining vertices V - S form a cut. The min-priority queue pops the lightest edge crossing that cut, directly applying the MST Cut Property.',
+      'Picture starting power lines at one city and expanding the grid: at every step, look at all cables stretching from lit cities to dark cities, and connect the cheapest unlit city next.',
     stepsOverview: [
-      'Initialize key[v] = INF, parent[v] = -1, inMST[v] = false for all vertices v; set key[start] = 0 and push {start, 0} into min-heap pq.',
-      'Pop {u, d} with smallest weight from pq. If inMST[u] is already true, skip it (stale heap entry).',
-      'Mark inMST[u] = true; if parent[u] != -1, edge (parent[u], u) with weight key[u] joins the MST.',
-      'Scan each neighbor {v, w} in adj[u]: if !inMST[v] and w < key[v], update key[v] = w, parent[v] = u, and push {v, w} onto pq.',
+      'Set key = INF, parent = -1, inMST = false; set key[start] = 0 and push {start, 0} to min-heap.',
+      'Pop minimum vertex u; if inMST[u] is already true, skip it (stale heap entry).',
+      'Mark inMST[u] = true and add key[u] to total MST weight.',
+      'For each neighbor (v, w) not in MST: if w < key[v], update key[v] = w, parent[v] = u, and push {v, w}.',
     ],
     pitfalls: [
       'In C++ std::priority_queue, there is no decrease-key! Pushing a better {v, w} leaves older entries in the heap, so you MUST check `if (inMST[u]) continue;` right after `pq.pop()`.',
@@ -232,8 +235,10 @@ export const PRIMS_STUDY_DATA: TopicStudyData = {
   complexity: {
     best: 'O((V + E) log V)',
     average: 'O((V + E) log V)',
-    worst: 'O((V + E) log V) with binary min-heap',
+    worst: 'O((V + E) log V) with min-heap',
     space: 'O(V + E)',
+    keyConstraint: 'Handles negative weights (undirected connected graph); compares single edge w < key[v], NOT cumulative path cost.',
+    examRelevance: 'Must-code C++ STL min-heap problem and frequent Prim vs. Kruskal comparison topic.',
     notes:
       'With an adjacency list and binary min-heap, up to E pushes take O(E log V) and V pops take O(V log V). On dense graphs (E ≈ V^2), an array scan gives O(V^2).',
   },

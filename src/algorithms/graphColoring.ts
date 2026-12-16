@@ -1,7 +1,11 @@
 import type { GraphEdgeSpec, GraphNodeSpec } from '@/data/graphs';
 import type { EdgeVisualState } from '@/components/visualizers/GraphCanvas';
 import type { TreeNodeDatum } from '@/components/visualizers/StateSpaceTree';
-import type { SemanticState, SimulationStep } from '@/types/simulation';
+import type {
+  CodeBlockExplanation,
+  SemanticState,
+  SimulationStep,
+} from '@/types/simulation';
 
 export interface MatteColorToken {
   id: number; // 1..4
@@ -64,20 +68,46 @@ export interface GraphColoringState {
 }
 
 export const GRAPH_COLORING_PSEUDOCODE: string[] = [
-  'function graphColoring(v, m, color):',
-  '  if v == V: return true  // valid m-coloring',
-  '  for c <- 1 to m:',
-  '    if isSafe(v, c):',
-  '      color[v] <- c',
-  '      if graphColoring(v + 1, m, color): return true',
-  '      color[v] <- 0  // backtrack',
-  '    else: prune (v, c)  // adjacent conflict',
-  '  return false',
+  'Algorithm graphColoring(v, m, color):',
+  '  If v == V: return true (every vertex has a valid color)',
+  '  For each color c from 1 to m:',
+  '    If isSafe(v, c) (no neighbor uses color c):',
+  '      Assign color[v] = c',
+  '      If graphColoring(v + 1, m, color) succeeds: return true',
+  '      Reset color[v] = 0 (backtrack and try next color)',
+  '    Else: skip color c immediately (adjacent conflict)',
+  '  Return false (no color works; force previous vertex to change)',
   '',
-  'function isSafe(v, c):',
-  '  for each u in adj[v]:',
-  '    if color[u] == c: return false',
-  '  return true',
+  'Helper isSafe(v, c):',
+  '  For each neighbor u of vertex v:',
+  '    If color[u] == c: return false',
+  '  Return true',
+];
+
+export const GRAPH_COLORING_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
+  {
+    id: 'gc-base',
+    title: 'Base Case: All V Vertices Colored',
+    lineRange: [1, 2],
+    explanation:
+      'Because we assign vertices in order 0, 1, ..., V - 1, reaching v == V proves all vertices have conflict-free colors.',
+  },
+  {
+    id: 'gc-try',
+    title: 'Try Colors 1..m & Backtrack on Failure',
+    lineRange: [3, 9],
+    explanation:
+      'Test each color c from 1 to m. Whenever recursive `graphColoring(v + 1)` fails, `color[v] = 0` erases the choice before trying c + 1; if all m colors fail, return `false` to backtrack to v - 1.',
+    examTrap:
+      'Forgetting `color[v] = 0` on backtrack leaves old colors behind on vertex v, causing false conflicts when testing sibling branches!',
+  },
+  {
+    id: 'gc-issafe',
+    title: 'Neighbor Conflict Check (isSafe)',
+    lineRange: [11, 14],
+    explanation:
+      'Scan every edge attached to v. Color c is legal iff NO already-colored neighbor u currently holds color c. For graphs with a k-clique or odd cycle, you always need at least k or 3 colors respectively.',
+  },
 ];
 
 function snapshotTree(

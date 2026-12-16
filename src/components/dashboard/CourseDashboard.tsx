@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
+  Calendar,
   Check,
   Code2,
   FileSpreadsheet,
@@ -15,9 +16,37 @@ import {
   MUST_CODE_TOPICS,
   SYLLABUS_MODULES,
 } from '@/data/syllabus';
+import { getModuleTheme } from '@/lib/moduleTheme';
 import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 
 type FilterMode = 'all' | 'code' | 'theory';
+
+const STUDY_PATH_DAYS = [
+  {
+    day: 'Day 1',
+    label: 'Day 1: Graphs & Shortest Paths',
+    route: '/graphs/adjacency-list',
+    bg: '#FEF3C7',
+    border: '#F59E0B',
+    text: '#92400E',
+  },
+  {
+    day: 'Day 2',
+    label: 'Day 2: Backtracking & Knapsack',
+    route: '/backtracking/permutation',
+    bg: '#F5E9DC',
+    border: '#C89B6E',
+    text: '#7C4A1D',
+  },
+  {
+    day: 'Day 3',
+    label: 'Day 3: Strings, P/NP & 8 Must-Code Drills',
+    route: '/exam/code-drills',
+    bg: '#FFEDD5',
+    border: '#FB923C',
+    text: '#9A3412',
+  },
+];
 
 export function CourseDashboard() {
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
@@ -59,111 +88,152 @@ export function CourseDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Studio Page Header */}
-      <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-6">
-        <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
-          <div className="max-w-2xl">
-            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-              CSE246 · Algorithms Final Exam Studio
+      {/* Final Exam Quick-Start Golden Banner */}
+      <section className="overflow-hidden rounded-lg border border-[#F59E0B] bg-[#FFFFFF]">
+        <div className="border-b border-[#F59E0B]/40 bg-[#FEF3C7] px-6 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#92400E]">
+              <Calendar className="h-4 w-4 text-[#D97706]" />
+              <span>FINAL EXAM QUICK-START BANNER · DECEMBER 19</span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#18181B]">
-              Final Syllabus &amp; Algorithm Workbench
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#44403C]">
-              Trace every graph, backtracking, branch-and-bound, string matching,
-              and complexity topic with deterministic step-by-step simulations,
-              clean STL C++ code, hand-trace dry runs, and exam Q&amp;As.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Link
-              href="/exam/code-drills"
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#18181B] bg-[#18181B] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A]"
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              <span>8 Must-Code C++ Drills</span>
-            </Link>
-            <Link
-              href="/exam/cheat-sheet"
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#E2E0D8] bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE]"
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              <span>Complexity Cheat Sheet</span>
-            </Link>
+            <span className="rounded-full border border-[#F59E0B] bg-[#FFFFFF] px-2.5 py-0.5 text-xs font-semibold text-[#92400E]">
+              3-Day Study Plan
+            </span>
           </div>
         </div>
 
-        {/* Study Progress Metrics */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-md border border-[#E2E0D8] bg-[#FAF9F6] p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#57534E]">
-                Overall Syllabus Progress
-              </span>
-              {hasHydrated && studiedCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={resetProgress}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#57534E] hover:text-[#DC2626]"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
-                </button>
-              ) : null}
+        <div className="p-6">
+          <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
+            <div className="max-w-2xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[#29211B] sm:text-3xl">
+                CSE246 Final Exam Study Guide
+              </h1>
+              <p className="mt-2 text-base leading-relaxed text-[#6B5B4E]">
+                Learn every algorithm step by step with visual animations,
+                simple C++ code, line-by-line explanations, and exam practice
+                questions.
+              </p>
             </div>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#18181B]">
-                {hasHydrated ? studiedCount : 0} / {totalCount}
-              </span>
-              <span className="font-mono text-xs text-[#57534E]">
-                ({hasHydrated ? progressPercent : 0}%)
-              </span>
-            </div>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E0D8]">
-              <div
-                className="h-full bg-[#16A34A] transition-all duration-200"
-                style={{ width: `${hasHydrated ? progressPercent : 0}%` }}
-              />
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <Link
+                href="/exam/code-drills"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#C2410C]"
+              >
+                <Code2 className="h-4 w-4" />
+                <span>Start with Must-Code C++ (8 Topics)</span>
+              </Link>
+              <Link
+                href="/exam/cheat-sheet"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#C89B6E] bg-[#F5E9DC] px-4 py-2.5 text-sm font-semibold text-[#7C4A1D] transition-colors hover:bg-[#EAD6C0]"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>Open Final Cheat Sheet</span>
+              </Link>
             </div>
           </div>
 
-          <div className="rounded-md border border-[#E2E0D8] bg-[#FAF9F6] p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#57534E]">
-                Must-Code 8 C++ Topics
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#92400E]">
-                CODE
-              </span>
+          {/* 3-Day Study Path Strip */}
+          <div className="mt-5 rounded-lg border border-[#E7DEC8] bg-[#F7F3EB] p-3.5">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#7C4A1D]">
+              Recommended 3-Day Study Path
             </div>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#18181B]">
-                {hasHydrated ? codeStudiedCount : 0} / {codeTotalCount}
-              </span>
-              <span className="text-xs text-[#57534E]">STL implementations</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {STUDY_PATH_DAYS.map((item, idx) => (
+                <div key={item.day} className="flex items-center gap-2">
+                  <Link
+                    href={item.route}
+                    style={{
+                      backgroundColor: item.bg,
+                      borderColor: item.border,
+                      color: item.text,
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  {idx < STUDY_PATH_DAYS.length - 1 ? (
+                    <span className="hidden text-sm font-bold text-[#9A5B25] sm:inline">
+                      &rarr;
+                    </span>
+                  ) : null}
+                </div>
+              ))}
             </div>
-            <p className="mt-2 text-xs text-[#57534E]">
-              Write clean, comment-free C++ from memory for the final.
-            </p>
           </div>
 
-          <div className="rounded-md border border-[#E2E0D8] bg-[#FAF9F6] p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#57534E]">
-                Dry Run &amp; Theory Units
-              </span>
-              <BookOpen className="h-3.5 w-3.5 text-[#2563EB]" />
+          {/* Warm Study Progress Cards */}
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-[#E7DEC8] border-t-4 border-t-[#D97706] bg-[#FBF8F3] p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#6B5B4E]">
+                  Topics Completed
+                </span>
+                {hasHydrated && studiedCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={resetProgress}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#6B5B4E] hover:text-[#DC2626]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
+                ) : null}
+              </div>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#29211B]">
+                  {hasHydrated ? studiedCount : 0} / {totalCount}
+                </span>
+                <span className="font-mono text-xs font-medium text-[#6B5B4E]">
+                  ({hasHydrated ? progressPercent : 0}%)
+                </span>
+              </div>
+              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#E7DEC8]">
+                <div
+                  className="h-full bg-[#D97706] transition-all duration-200"
+                  style={{ width: `${hasHydrated ? progressPercent : 0}%` }}
+                />
+              </div>
             </div>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#18181B]">
-                {theoryStudiedCount} / {theoryTopics.length}
-              </span>
-              <span className="text-xs text-[#57534E]">concept &amp; trace units</span>
+
+            <div className="rounded-lg border border-[#E7DEC8] border-t-4 border-t-[#EA580C] bg-[#FBF8F3] p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#6B5B4E]">
+                  Coding Topics Ready
+                </span>
+                <span className="rounded border border-[#FB923C] bg-[#FFEDD5] px-1.5 py-0.5 text-[10px] font-bold text-[#EA580C]">
+                  MUST CODE
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#29211B]">
+                  {hasHydrated ? codeStudiedCount : 0} / {codeTotalCount}
+                </span>
+                <span className="text-xs text-[#6B5B4E]">C++ STL programs</span>
+              </div>
+              <p className="mt-2 text-xs text-[#6B5B4E]">
+                Practice writing these 8 clean STL algorithms from memory.
+              </p>
             </div>
-            <p className="mt-2 text-xs text-[#57534E]">
-              Focus on hand-trace tables, bounds, proofs, and reductions.
-            </p>
+
+            <div className="rounded-lg border border-[#E7DEC8] border-t-4 border-t-[#9A5B25] bg-[#FBF8F3] p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#6B5B4E]">
+                  Theory &amp; Trace Units
+                </span>
+                <BookOpen className="h-4 w-4 text-[#9A5B25]" />
+              </div>
+              <div className="mt-1.5 flex items-baseline gap-2">
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#29211B]">
+                  {theoryStudiedCount} / {theoryTopics.length}
+                </span>
+                <span className="text-xs text-[#6B5B4E]">dry runs &amp; proofs</span>
+              </div>
+              <p className="mt-2 text-xs text-[#6B5B4E]">
+                Master hand-trace tables, upper bounds, and NP reductions.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -179,10 +249,10 @@ export function CourseDashboard() {
             type="button"
             onClick={() => setFilterMode('all')}
             aria-pressed={filterMode === 'all'}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
               filterMode === 'all'
-                ? 'border-[#18181B] bg-[#18181B] text-[#FFFFFF]'
-                : 'border-[#E2E0D8] bg-[#FFFFFF] text-[#44403C] hover:bg-[#F3F2EE]'
+                ? 'border-[#29211B] bg-[#29211B] text-[#FFFFFF]'
+                : 'border-[#E7DEC8] bg-[#FFFFFF] text-[#57483D] hover:bg-[#F7F3EB]'
             }`}
           >
             All Topics ({ALL_SYLLABUS_TOPICS.length})
@@ -192,10 +262,10 @@ export function CourseDashboard() {
             type="button"
             onClick={() => setFilterMode('code')}
             aria-pressed={filterMode === 'code'}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
               filterMode === 'code'
-                ? 'border-[#D97706] bg-[#FEF3C7] text-[#92400E]'
-                : 'border-[#E2E0D8] bg-[#FFFFFF] text-[#44403C] hover:bg-[#F3F2EE]'
+                ? 'border-[#EA580C] bg-[#FFEDD5] text-[#9A3412]'
+                : 'border-[#E7DEC8] bg-[#FFFFFF] text-[#57483D] hover:bg-[#F7F3EB]'
             }`}
           >
             Must-Code 8 Topics ({MUST_CODE_TOPICS.length})
@@ -205,24 +275,25 @@ export function CourseDashboard() {
             type="button"
             onClick={() => setFilterMode('theory')}
             aria-pressed={filterMode === 'theory'}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
               filterMode === 'theory'
-                ? 'border-[#2563EB] bg-[#DBEAFE] text-[#1E40AF]'
-                : 'border-[#E2E0D8] bg-[#FFFFFF] text-[#44403C] hover:bg-[#F3F2EE]'
+                ? 'border-[#9A5B25] bg-[#F5E9DC] text-[#7C4A1D]'
+                : 'border-[#E7DEC8] bg-[#FFFFFF] text-[#57483D] hover:bg-[#F7F3EB]'
             }`}
           >
             Dry Run &amp; Theory ({theoryTopics.length})
           </button>
         </div>
 
-        <span className="font-mono text-xs text-[#57534E]">
-          Click any topic card to open its studio
+        <span className="text-xs font-medium text-[#6B5B4E]">
+          Click any topic below to launch its interactive studio
         </span>
       </section>
 
-      {/* Module Cards Grid */}
+      {/* Color-Coded Module Cards Grid */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {visibleModules.map((mod) => {
+          const theme = getModuleTheme(mod.id);
           const modCompleted = mod.topics.filter((t) =>
             hasHydrated ? isStudied(t.id) : false
           ).length;
@@ -230,37 +301,52 @@ export function CourseDashboard() {
           return (
             <article
               key={mod.id}
-              className="flex flex-col overflow-hidden rounded-lg border border-[#E2E0D8] bg-[#FFFFFF]"
+              className="flex flex-col overflow-hidden rounded-lg border border-[#E7DEC8] border-t-4 bg-[#FFFFFF]"
+              style={{ borderTopColor: theme.accent }}
             >
-              <div className="border-b border-[#E2E0D8] bg-[#F3F2EE] px-5 py-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded border border-[#E2E0D8] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#44403C]">
-                        {mod.lectureRange}
-                      </span>
-                      <span className="font-mono text-[11px] tabular-nums text-[#57534E]">
-                        {modCompleted}/{mod.topics.length} studied
-                      </span>
-                    </div>
-                    <h2 className="mt-1.5 text-base font-semibold text-[#18181B]">
-                      {mod.title}
-                    </h2>
+              <div
+                className="border-b border-[#E7DEC8] px-5 py-4"
+                style={{ backgroundColor: theme.headerTint }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: theme.dotColor }}
+                    />
+                    <span
+                      className="rounded border bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-semibold"
+                      style={{
+                        borderColor: theme.border,
+                        color: theme.badgeText,
+                      }}
+                    >
+                      {mod.lectureRange}
+                    </span>
                   </div>
+                  <span
+                    className="font-mono text-xs font-semibold tabular-nums"
+                    style={{ color: theme.badgeText }}
+                  >
+                    {modCompleted}/{mod.topics.length} studied
+                  </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+                <h2 className="mt-2 text-lg font-bold text-[#29211B]">
+                  {mod.title}
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-[#57483D]">
                   {mod.description}
                 </p>
               </div>
 
-              <ul className="divide-y divide-[#E2E0D8]">
+              <ul className="divide-y divide-[#E7DEC8]">
                 {mod.topics.map((topic) => {
                   const studied = hasHydrated ? isStudied(topic.id) : false;
 
                   return (
                     <li
                       key={topic.id}
-                      className="flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-[#FAF9F6]"
+                      className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-[#FBF8F3]"
                     >
                       <button
                         type="button"
@@ -271,7 +357,7 @@ export function CourseDashboard() {
                         className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                           studied
                             ? 'border-[#16A34A] bg-[#16A34A] text-[#FFFFFF]'
-                            : 'border-[#CBD5E1] bg-[#FFFFFF] text-transparent hover:border-[#475569]'
+                            : 'border-[#C8B9A6] bg-[#FFFFFF] text-transparent hover:border-[#6B5B4E]'
                         }`}
                       >
                         <Check className="h-3 w-3 stroke-[2.5]" />
@@ -283,33 +369,40 @@ export function CourseDashboard() {
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-[#18181B] group-hover:underline">
+                            <span className="text-base font-semibold text-[#29211B] group-hover:underline">
                               {topic.title}
                             </span>
 
                             {topic.isCodeTopic ? (
-                              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#92400E]">
-                                Code + Simulation
+                              <span className="rounded border border-[#FB923C] bg-[#FFEDD5] px-2 py-0.5 text-[11px] font-bold text-[#EA580C]">
+                                MUST CODE
+                              </span>
+                            ) : topic.isExamPrep ? (
+                              <span className="rounded border border-[#F59E0B] bg-[#FEF0C7] px-2 py-0.5 text-[11px] font-bold text-[#78350F]">
+                                EXAM HUB
                               </span>
                             ) : (
-                              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#1E40AF]">
-                                {topic.examBadge}
+                              <span className="rounded border border-[#C89B6E] bg-[#F3E5D5] px-2 py-0.5 text-[11px] font-bold text-[#7C4A1D]">
+                                THEORY &amp; DRY RUN
                               </span>
                             )}
                           </div>
 
-                          <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
+                          <p className="mt-1 text-xs leading-relaxed text-[#6B5B4E]">
                             {topic.summary}
                           </p>
 
-                          <div className="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-[#78716C]">
+                          <div className="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-[#8A7968]">
                             <span>{topic.lectureTag}</span>
                             <span>·</span>
                             <span>{topic.complexityHint}</span>
                           </div>
                         </div>
 
-                        <ArrowRight className="h-4 w-4 shrink-0 text-[#78716C] transition-transform group-hover:translate-x-0.5 group-hover:text-[#18181B]" />
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                          style={{ color: theme.accent }}
+                        />
                       </Link>
                     </li>
                   );

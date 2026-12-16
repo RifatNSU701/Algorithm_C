@@ -1,23 +1,20 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
 import {
+  KMP_CODE_EXPLANATIONS,
   KMP_CPP_CODE,
   KMP_PRESETS,
   KMP_PSEUDOCODE,
   generateKmpMatchingSteps,
 } from '@/algorithms/kmpMatching';
 import { KMP_MATCHING_STUDY_DATA } from '@/data/module4';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { SEMANTIC_PALETTE } from '@/types/simulation';
 
 export function KmpVisualizer() {
-  const topic = getTopicByRoute('/strings/kmp');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [text, setText] = useState<string>(KMP_PRESETS[0].text);
   const [pattern, setPattern] = useState<string>(KMP_PRESETS[0].pattern);
@@ -27,50 +24,12 @@ export function KmpVisualizer() {
     [pattern, text]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Strings'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(n + m)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              KMP (Knuth–Morris–Pratt) Pattern Matching
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Precompute the Longest Prefix Suffix (<code>lps[]</code>) table in{' '}
-              <code>O(m)</code> so text pointer <code>i</code> never moves
-              backward during the <code>O(n)</code> scan.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/strings/kmp"
+        plainSummary="Matches pattern P in text T in linear O(n + m) time by jumping with a precomputed LPS prefix table so text pointer i never moves backward."
+      />
 
       <TopicTabs
         studyData={KMP_MATCHING_STUDY_DATA}
@@ -79,6 +38,7 @@ export function KmpVisualizer() {
             steps={steps}
             pseudocode={KMP_PSEUDOCODE}
             cppCode={KMP_CPP_CODE}
+            codeExplanations={KMP_CODE_EXPLANATIONS}
             defaultCodeTab="cpp"
             inputControls={
               <div className="space-y-3">
@@ -153,10 +113,10 @@ export function KmpVisualizer() {
                       }`}
                     >
                       {s.phase === 'lps'
-                        ? 'PHASE A: LPS ARRAY PRECOMPUTATION (O(m))'
+                        ? 'Phase 1: Build LPS Table (O(m))'
                         : s.phase === 'scan'
-                          ? 'PHASE B: KMP TEXT SCAN (O(n) — i NEVER BACKTRACKS)'
-                          : 'KMP SEARCH COMPLETE'}
+                          ? 'Phase 2: Match Pattern on Text (O(n) — i Never Moves Back)'
+                          : 'KMP Search Complete'}
                     </span>
 
                     <div className="flex items-center gap-2 font-mono text-xs">

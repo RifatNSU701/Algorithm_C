@@ -1,27 +1,25 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
 import {
+  PERMUTATION_SWAP_CODE_EXPLANATIONS,
   PERMUTATION_SWAP_CPP,
   PERMUTATION_SWAP_PSEUDOCODE,
+  PERMUTATION_USED_CODE_EXPLANATIONS,
   PERMUTATION_USED_CPP,
   PERMUTATION_USED_PSEUDOCODE,
   generatePermutationSteps,
   type PermutationMode,
 } from '@/algorithms/permutation';
 import { PERMUTATION_STUDY_DATA } from '@/data/module3';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { StateSpaceTree } from '@/components/visualizers/StateSpaceTree';
 
 const PRESETS = ['AB', 'ABC', '123', 'ABCD'];
 
 export function PermutationVisualizer() {
-  const topic = getTopicByRoute('/backtracking/permutation');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [inputText, setInputText] = useState<string>('ABC');
   const [mode, setMode] = useState<PermutationMode>('swap');
@@ -35,50 +33,17 @@ export function PermutationVisualizer() {
     mode === 'swap' ? PERMUTATION_SWAP_PSEUDOCODE : PERMUTATION_USED_PSEUDOCODE;
   const cppCode =
     mode === 'swap' ? PERMUTATION_SWAP_CPP : PERMUTATION_USED_CPP;
-
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
+  const codeExplanations =
+    mode === 'swap'
+      ? PERMUTATION_SWAP_CODE_EXPLANATIONS
+      : PERMUTATION_USED_CODE_EXPLANATIONS;
 
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Backtracking'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(n · n!)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Permutation Generation
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Trace recursive state-space trees and backtracking state undo via{' '}
-              <strong>Swap-in-Place</strong> or <strong>Used-Boolean-Array</strong>.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/backtracking/permutation"
+        plainSummary="Generates every possible ordering of n items using recursion and undoes each choice on backtrack."
+      />
 
       <TopicTabs
         studyData={PERMUTATION_STUDY_DATA}
@@ -87,6 +52,7 @@ export function PermutationVisualizer() {
             steps={steps}
             pseudocode={pseudocode}
             cppCode={cppCode}
+            codeExplanations={codeExplanations}
             defaultCodeTab="cpp"
             inputControls={
               <div className="flex flex-wrap items-center justify-between gap-3">

@@ -3,26 +3,28 @@ import type { TopicStudyData } from '@/types/study';
 export const NAIVE_MATCHING_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Naive Pattern Matching checks every possible alignment shift s from 0 to n - m by comparing pattern P[0..m-1] left-to-right against text slice T[s..s+m-1].',
+      'Naive Pattern Matching slides pattern P one step at a time across text T and checks every character from left to right at each alignment.',
     keyIdea:
-      'When a mismatch occurs at P[j], the naive algorithm forgets all previously matched characters T[s..s+j-1], slides P forward by just 1 index (s -> s + 1), and restarts comparison from j = 0.',
+      'Imagine looking for a word in a page by sliding a ruler 1 letter at a time and re-reading the whole word from scratch every shift—even when you just matched 99 letters before failing on the 100th!',
     stepsOverview: [
-      'Loop alignment shift s from 0 up to n - m.',
-      'Initialize pattern index j = 0 and compare T[s + j] with P[j] while j < m and characters match.',
-      'If j reaches m, all m characters matched: record occurrence at index s.',
-      'Whether a match or mismatch occurred, advance shift s by 1 and reset j = 0.',
+      'Loop starting index i from 0 up to n - m (inclusive).',
+      'Compare text[i + j] with pattern[j] for j = 0..m-1; break immediately on mismatch.',
+      'If j reaches m without breaking, record a full match at index i.',
+      'Slide i forward by 1 and restart j from 0.',
     ],
     pitfalls: [
-      'Loop upper bound is `s <= n - m` (inclusive!), NOT `s < n - m`; missing equality skips a valid match ending at the last character of T.',
+      'Loop upper bound is `i <= n - m` (inclusive!), NOT `i < n - m`; missing equality skips a valid match ending at the last character of T.',
       'On inputs like T = "AAAAAAAAB" and P = "AAAB", every shift matches (m - 1) times before failing on the last character, degrading to O(n * m).',
       'If P is longer than T (m > n), the outer loop runs 0 times and returns an empty match list.',
     ],
   },
   complexity: {
     best: 'O(n) (mismatch on P[0] at every shift)',
-    average: 'O(n) on random alphabets',
+    average: 'O(n) on random text',
     worst: 'O((n - m + 1) · m) = O(n · m)',
-    space: 'O(1) auxiliary space (excluding match output list)',
+    space: 'O(1) auxiliary space',
+    keyConstraint: 'Simple zero-preprocessing scan, but hits O(n * m) worst case on repetitive strings like "AAA...B".',
+    examRelevance: 'Must-Code nested-loop algorithm and benchmark used to motivate KMP’s O(n + m) speedup.',
     notes:
       'Worst case occurs when T = "A...AB" and P = "A...B", performing m comparisons at each of the (n - m + 1) shifts.',
   },
@@ -110,15 +112,14 @@ export const NAIVE_MATCHING_STUDY_DATA: TopicStudyData = {
 export const KMP_MATCHING_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Knuth–Morris–Pratt (KMP) eliminates redundant backtracking on text T by precomputing the Longest Proper Prefix which is also a Suffix (LPS) table for pattern P.',
+      'KMP (Knuth–Morris–Pratt) searches a text in strict O(n + m) linear time by precomputing an LPS table so text pointer i NEVER steps backward.',
     keyIdea:
-      'Whenever P[j] mismatches T[i], we already know T[i-j .. i-1] equals P[0 .. j-1]. The value lps[j - 1] tells us the longest prefix of P that already matches the suffix ending right before i, so j jumps directly to lps[j - 1] while i NEVER moves backward.',
+      'Instead of throwing away matched letters like Naive search, KMP remembers its own repeating prefixes! When P[j] fails, `lps[j - 1]` instantly tells you how many starting letters of P are ALREADY sitting right before i, so you skip straight past impossible shifts.',
     stepsOverview: [
-      'Phase A (buildLPS): Compute lps[0..m-1] where lps[k] is the length of the longest proper prefix of P[0..k] that equals a suffix of P[0..k].',
-      'In buildLPS, maintain prefix length len = 0 and index i = 1: on match P[i] == P[len], set lps[i++] = ++len; on mismatch, fall back len = lps[len - 1] if len > 0 else lps[i++] = 0.',
-      'Phase B (kmpSearch): Scan T with i = 0 and P with j = 0.',
-      'On T[i] == P[j], advance both i++ and j++. If j == m, record match at i - m and fall back j = lps[j - 1] to find overlapping matches.',
-      'On mismatch, if j > 0 jump j = lps[j - 1] (keeping i fixed); if j == 0 advance i++.',
+      'Phase 1 (buildLPS): Compute lps[0..m-1] storing the longest proper prefix of P[0..i] that equals a suffix.',
+      'On buildLPS mismatch with len != 0, fall back len = lps[len - 1] without advancing i.',
+      'Phase 2 (kmpSearch): Walk text with i and pattern with j; advance both on match.',
+      'On full match (j == m), record index i - j and jump j = lps[j - 1]; on mismatch (j != 0), jump j = lps[j - 1] keeping i fixed.',
     ],
     pitfalls: [
       'A proper prefix CANNOT be the entire string itself, so lps[0] is ALWAYS 0.',
@@ -129,10 +130,12 @@ export const KMP_MATCHING_STUDY_DATA: TopicStudyData = {
   complexity: {
     best: 'O(n + m)',
     average: 'O(n + m)',
-    worst: 'O(n + m) deterministic linear time',
-    space: 'O(m) for the LPS array',
+    worst: 'O(n + m) linear time',
+    space: 'O(m) LPS table',
+    keyConstraint: 'Text pointer i strictly moves forward (0 -> n); requires O(m) preprocessing table first.',
+    examRelevance: 'Must-Code 2-function C++ program and guaranteed LPS array hand-computation question.',
     notes:
-      'Amortized potential proof: in kmpSearch, `i` increments at most n times (`j` increases at most n times), and every fallback `j = lps[j - 1]` strictly decreases `j >= 0`, so total fallbacks <= n. Similarly buildLPS takes <= 2m steps.',
+      'Amortized potential proof: in kmpSearch, `i` increments at most n times and `j` falls back at most n times, bounding scan work to <= 2n.',
   },
   dryRun: {
     title: 'Worked Trace: LPS Table for P = "ABABCABAB" (m = 9)',
@@ -219,14 +222,14 @@ export const KMP_MATCHING_STUDY_DATA: TopicStudyData = {
 export const COMPLEXITY_CLASSES_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Computational complexity classifies decision problems (YES/NO outputs) by whether a deterministic Turing machine can solve them in polynomial time (P) vs verify a YES-certificate in polynomial time (NP), and identifies the hardest problems via polynomial-time reductions (NP-Hard & NP-Complete).',
+      'Computational complexity groups YES/NO problems by whether we can SOLVE them fast (P) vs CHECK a proposed answer fast (NP), and maps the hardest problems (NP-Complete & NP-Hard).',
     keyIdea:
-      'NP stands for "Nondeterministic Polynomial time" — NOT "Non-Polynomial"! Every problem in P is automatically in NP (just ignore the certificate and solve it in polynomial time). A problem X is NP-Complete iff (1) X ∈ NP and (2) every problem in NP reduces to X in polynomial time.',
+      'Think of a Sudoku puzzle: finding the solution from scratch can feel painfully hard, but if a friend hands you a filled-in grid, checking whether every row/column/box has 1–9 takes seconds! Fast to solve = P; fast to check = NP (Nondeterministic Polynomial—NOT "Not Polynomial"!).',
     stepsOverview: [
-      'Class P: Decision problems solvable deterministically in O(n^k) time (e.g., Sorting check, Shortest Path, MST, 2-Coloring, 2-SAT).',
-      'Class NP: Decision problems where a proposed YES-certificate can be verified deterministically in polynomial time (equivalently, solvable by a nondeterministic machine in polynomial time).',
-      'Class NP-Hard: Problems at least as hard as every problem in NP (Y <=_p X for all Y ∈ NP); an NP-Hard problem does NOT have to be in NP (e.g., Halting Problem, Optimization TSP).',
-      'Class NP-Complete (NPC = NP ∩ NP-Hard): The hardest decision problems inside NP (3-SAT, Clique, Vertex Cover, Hamiltonian Cycle, 0/1 Knapsack Decision, Graph 3-Coloring).',
+      'Class P: YES/NO problems solvable fast in O(n^k) time (Sorting, Dijkstra, MST, 2-Coloring, 2-SAT).',
+      'Class NP: YES/NO problems whose answer certificate is verifiable in O(n^k) time (includes ALL of P!).',
+      'Class NP-Hard: At least as hard as every problem in NP (Y <=_p X); need NOT be in NP (Halting Problem, Optimization TSP).',
+      'Class NP-Complete (NP ∩ NP-Hard): Hardest YES/NO problems inside NP (3-SAT, Clique, Vertex Cover, 3-Coloring).',
     ],
     pitfalls: [
       'NP does NOT mean "Not Polynomial" — P is a subset of NP (P ⊆ NP).',
@@ -237,8 +240,10 @@ export const COMPLEXITY_CLASSES_STUDY_DATA: TopicStudyData = {
   complexity: {
     best: 'P: O(n^k) deterministic solve',
     average: 'NP: O(n^k) deterministic verify',
-    worst: 'Known NPC algorithms take super-polynomial (e.g., O(2^n)) worst-case time unless P = NP',
-    space: 'Polynomial certificates |y| <= poly(|x|)',
+    worst: 'Known NPC algorithms take O(2^n) unless P = NP',
+    space: 'Polynomial-size certificates',
+    keyConstraint: 'NP means "Nondeterministic Polynomial" (fast verifier), NOT "Not Polynomial"! Always reduce known NPC Y <=_p X.',
+    examRelevance: 'Core CSE246 theory exam topic: Euler diagram, P vs NP, Halting Problem, and 2-step NPC proofs.',
     notes:
       'If ANY single NP-Complete problem is ever solved in deterministic polynomial time, then every problem in NP becomes solvable in polynomial time (P = NP).',
   },
@@ -349,14 +354,14 @@ export const COMPLEXITY_CLASSES_STUDY_DATA: TopicStudyData = {
 export const THREE_SAT_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'The 3-SAT problem asks whether there exists a True/False truth assignment to Boolean variables x_1..x_n that satisfies a formula in 3-Conjunctive Normal Form (3-CNF): an AND of clauses where each clause is an OR of 3 literals.',
+      '3-SAT asks if you can set Boolean variables x1..xn to True/False so every 3-literal OR clause in an AND-formula evaluates to True.',
     keyIdea:
-      '3-SAT is the canonical NP-Complete problem (Cook–Levin Theorem). While checking whether a GIVEN truth assignment satisfies all m clauses takes only O(m) polynomial time, finding a satisfying assignment from scratch explores a binary state-space tree of height n (up to 2^n leaves) with early pruning whenever any clause becomes all-False.',
+      'Picture n light switches controlling m security alarms: each alarm has 3 switches wired with OR (any ONE True switch turns that alarm green), and ALL alarms must turn green simultaneously. Checking a given switch setting takes O(m), while searching from scratch tries a binary tree of up to 2^n settings!',
     stepsOverview: [
-      'Branch on variables x_1, x_2, ..., x_n in order: left branch assigns True (T), right branch assigns False (F).',
-      'After each assignment, evaluate every clause C_k = (l_1 ∨ l_2 ∨ l_3): if at least one literal is True, C_k is SATISFIED; if all 3 literals are False, C_k is FALSIFIED.',
-      'If ANY clause is FALSIFIED, prune the entire subtree immediately (no assignment below can rescue an AND of clauses).',
-      'If depth == n and every clause is SATISFIED, mark the leaf as a valid satisfying truth assignment!',
+      'Branch on variables x1..xn in order: try True first, then False.',
+      'Evaluate every clause: if at least 1 literal is True -> Satisfied; if all 3 are False -> Falsified.',
+      'If ANY clause becomes Falsified, prune that entire subtree immediately.',
+      'If depth == n with zero falsified clauses, record a valid satisfying assignment.',
     ],
     pitfalls: [
       'Do not confuse CNF (AND of ORs) with DNF (OR of ANDs): DNF satisfiability is in P (check if any single term lacks x and ¬x), whereas 3-CNF satisfiability (3-SAT) is NP-Complete!',
@@ -365,10 +370,12 @@ export const THREE_SAT_STUDY_DATA: TopicStudyData = {
     ],
   },
   complexity: {
-    best: 'O(n · m) when the first branch satisfies all clauses',
-    average: 'Depends on clause density and early falsified-clause pruning',
-    worst: 'O(2^n · m) backtracking search vs O(m) verification',
-    space: 'O(n) assignment array and recursion stack',
+    best: 'O(n · m)',
+    average: 'Prunes early on falsified clauses',
+    worst: 'O(2^n · m) search vs O(m) verify',
+    space: 'O(n) assignment array & stack',
+    keyConstraint: '3-CNF (3-SAT) is NP-Complete, whereas 2-SAT and 3-DNF are both solvable in P!',
+    examRelevance: 'Cook–Levin root NP-Complete problem + binary state-space tree dry-run question.',
     notes:
       'Verification of a candidate truth assignment takes O(m) time (proving 3-SAT ∈ NP). Backtracking explores at most 2^n leaves.',
   },

@@ -1,25 +1,23 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import {
   THREE_SAT_PRESETS,
   THREE_SAT_PSEUDOCODE,
+  THREE_SAT_PSEUDOCODE_EXPLANATIONS,
   formatLiteral,
   generateThreeSatSteps,
   type SatClause,
   type SatLiteral,
 } from '@/algorithms/threeSat';
 import { THREE_SAT_STUDY_DATA } from '@/data/module4';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { StateSpaceTree } from '@/components/visualizers/StateSpaceTree';
 
 export function ThreeSatVisualizer() {
-  const topic = getTopicByRoute('/complexity/three-sat');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [presetId, setPresetId] = useState<string>(THREE_SAT_PRESETS[0].id);
   const [numVars, setNumVars] = useState<number>(THREE_SAT_PRESETS[0].numVars);
@@ -86,58 +84,37 @@ export function ThreeSatVisualizer() {
     [clauses, numVars]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Complexity'}
-              </span>
-              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1E40AF]">
-                Theory + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Search O(2^n · m) · Verify O(m)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              3-SAT Problem &amp; State-Space Tree
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Trace Boolean truth-assignment branching over 3-CNF clauses,
-              watching falsified clauses prune subtrees early and satisfying
-              assignments turn green at the leaves.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/complexity/three-sat"
+        plainSummary="Searches True/False assignments for Boolean variables to satisfy every 3-literal OR clause at once, pruning falsified branches early."
+      />
 
       <TopicTabs
         studyData={THREE_SAT_STUDY_DATA}
         simulationSlot={
-          <SimulationShell
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-xl border border-[#F59E0B] bg-[#FEF3C7]/75 px-4 py-3 text-xs text-[#78350F]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+              <div>
+                <div className="font-bold text-[#92400E]">
+                  Exam Myth Buster: Why 3-SAT Is in NP (Even With 2^n Search!)
+                </div>
+                <p className="mt-0.5 leading-relaxed">
+                  <strong>NP does NOT mean &ldquo;Not Polynomial&rdquo;</strong>—it stands for{' '}
+                  <strong>Nondeterministic Polynomial</strong>, meaning a given truth assignment
+                  can be verified quickly in O(m) polynomial time even though finding one takes
+                  exponential backtracking.
+                </p>
+              </div>
+            </div>
+
+            <SimulationShell
             steps={steps}
             pseudocode={THREE_SAT_PSEUDOCODE}
             pseudocodeTitle="3-SAT Backtracking"
+            pseudocodeExplanations={THREE_SAT_PSEUDOCODE_EXPLANATIONS}
             inputControls={
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -408,6 +385,7 @@ export function ThreeSatVisualizer() {
               );
             }}
           />
+          </div>
         }
       />
     </div>

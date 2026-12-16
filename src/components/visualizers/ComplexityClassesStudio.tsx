@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Check,
+  AlertTriangle,
   Pause,
   Play,
   RotateCcw,
@@ -10,9 +10,9 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { COMPLEXITY_CLASSES_STUDY_DATA } from '@/data/module4';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
+import { SEMANTIC_PALETTE } from '@/types/simulation';
 
 type ComplexityClassId = 'P' | 'NP' | 'NPC' | 'NP_HARD';
 
@@ -200,9 +200,6 @@ function buildDetVsNonDetSteps(target: number): DetVsNonDetStep[] {
 }
 
 export function ComplexityClassesStudio() {
-  const topic = getTopicByRoute('/complexity/classes');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
-
   const [assumePEqualsNP, setAssumePEqualsNP] = useState<boolean>(false);
   const [selectedClass, setSelectedClass] = useState<ComplexityClassId>('NPC');
 
@@ -235,55 +232,34 @@ export function ComplexityClassesStudio() {
     return () => window.clearInterval(timer);
   }, [detVsNdSteps.length, isPlaying, safeStepIdx]);
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Complexity'}
-              </span>
-              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1E40AF]">
-                Theory + Interactive
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                P · NP · NP-Hard · NP-Complete
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              P vs NP vs NP-Hard vs NP-Complete
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Interactive complexity-class Euler diagram, Deterministic vs
-              Non-Deterministic guess-and-verify model, and polynomial reduction
-              proof guide.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/complexity/classes"
+        plainSummary="Explains how decision problems are grouped into P (fast to solve), NP (fast to verify), NP-Complete, and NP-Hard."
+      />
 
       <TopicTabs
         studyData={COMPLEXITY_CLASSES_STUDY_DATA}
         simulationSlot={
           <div className="space-y-6">
+            {/* Golden #1 Exam Misconception Callout */}
+            <div className="flex items-start gap-3 rounded-xl border border-[#F59E0B] bg-[#FEF3C7]/75 px-4 py-3 text-xs text-[#78350F]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+              <div>
+                <div className="font-bold text-[#92400E]">
+                  #1 Exam Myth Buster: NP Does NOT Mean &ldquo;Not Polynomial&rdquo;!
+                </div>
+                <p className="mt-0.5 leading-relaxed">
+                  <strong>NP</strong> stands for <strong>Nondeterministic Polynomial</strong>—meaning
+                  if someone hands you a candidate answer, you can{' '}
+                  <strong>verify it quickly in polynomial time</strong>. Because every problem in{' '}
+                  <code>P</code> can be solved fast, it can also be verified fast, so{' '}
+                  <code>P &sube; NP</code>!
+                </p>
+              </div>
+            </div>
+
             {/* 1. Interactive P / NP / NP-Hard / NP-Complete Diagram */}
             <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -859,6 +835,35 @@ export function ComplexityClassesStudio() {
                     </div>
                   </div>
                 </div>
+              </div>
+              {/* Color Legend Strip for Stepper */}
+              <div
+                aria-label="Stepper color legend"
+                className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-[#E7DEC8] bg-[#FBF8F3] px-3.5 py-2"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#6B5B4E]">
+                  Colors:
+                </span>
+                {(['active', 'frontier', 'settled', 'conflict', 'idle'] as const).map(
+                  (key) => {
+                    const token = SEMANTIC_PALETTE[key];
+                    return (
+                      <span
+                        key={key}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#29211B]"
+                      >
+                        <span
+                          className="inline-block h-3 w-3 shrink-0 rounded-sm border"
+                          style={{
+                            backgroundColor: token.fill,
+                            borderColor: token.stroke,
+                          }}
+                        />
+                        <span>{token.label}</span>
+                      </span>
+                    );
+                  }
+                )}
               </div>
             </section>
 

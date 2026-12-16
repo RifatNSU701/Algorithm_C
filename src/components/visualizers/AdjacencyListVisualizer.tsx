@@ -1,25 +1,24 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Grid3X3, Plus, RotateCcw } from 'lucide-react';
+import { Grid3X3, Plus, RotateCcw } from 'lucide-react';
 import { ADJ_LIST_PRESETS, type GraphEdgeSpec } from '@/data/graphs';
 import {
   ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED,
   ADJ_LIST_CPP_WEIGHTED_UNDIRECTED,
   ADJ_LIST_PSEUDOCODE,
   generateAdjacencyListSteps,
+  getAdjListCodeExplanations,
   getAdjListCppCode,
 } from '@/algorithms/adjacencyList';
+import { toPlainCodeLines } from '@/lib/codeFormat';
 import { ADJACENCY_LIST_STUDY_DATA } from '@/data/module1';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { GraphCanvas } from '@/components/visualizers/GraphCanvas';
 
 export function AdjacencyListVisualizer() {
-  const topic = getTopicByRoute('/graphs/adjacency-list');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [presetId, setPresetId] = useState<string>(ADJ_LIST_PRESETS[0].id);
   const [directed, setDirected] = useState<boolean>(false);
@@ -101,33 +100,37 @@ export function AdjacencyListVisualizer() {
     [directed, weighted]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
+  const codeExplanations = useMemo(
+    () => getAdjListCodeExplanations(directed, weighted),
+    [directed, weighted]
+  );
 
   const theoryTemplatesFooter = (
-    <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-      <h2 className="text-base font-semibold text-[#18181B]">
+    <section className="rounded-lg border border-[#E7DEC8] bg-[#FFFFFF] p-5">
+      <h2 className="text-base font-bold text-[#29211B]">
         Exam-Ready C++ Templates (Unweighted vs Weighted)
       </h2>
-      <p className="mt-1 text-xs text-[#57534E]">
-        Both forms are comment-free STL C++. For a directed graph, simply omit
-        the reverse <code>adj[v].push_back(...)</code> line.
+      <p className="mt-1 text-xs text-[#6B5B4E]">
+        Both forms compile cleanly with <code>g++ -std=c++17</code>. For a
+        directed graph, simply leave out the reverse{' '}
+        <code>adj[v].push_back(...)</code> line.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-md border border-[#E2E0D8]">
-          <div className="border-b border-[#E2E0D8] bg-[#F3F2EE] px-3 py-2 font-mono text-xs font-semibold text-[#18181B]">
+        <div className="overflow-hidden rounded-md border border-[#E7DEC8]">
+          <div className="border-b border-[#E7DEC8] bg-[#F5E9DC] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
             Unweighted: vector&lt;vector&lt;int&gt;&gt; adj(n)
           </div>
-          <pre className="overflow-x-auto bg-[#FAF9F6] p-3 font-mono text-xs leading-5 text-[#1E293B]">
-            {ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED.join('\n')}
+          <pre className="overflow-x-auto bg-[#FBF8F3] p-3 font-mono text-xs leading-5 text-[#29211B]">
+            {toPlainCodeLines(ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED, false).join('\n')}
           </pre>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-[#E2E0D8]">
-          <div className="border-b border-[#E2E0D8] bg-[#F3F2EE] px-3 py-2 font-mono text-xs font-semibold text-[#18181B]">
-            Weighted: struct Edge &#123; int to, w; &#125;
+        <div className="overflow-hidden rounded-md border border-[#E7DEC8]">
+          <div className="border-b border-[#E7DEC8] bg-[#F5E9DC] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
+            Weighted: struct Edge &#123; int to, weight; &#125;
           </div>
-          <pre className="overflow-x-auto bg-[#FAF9F6] p-3 font-mono text-xs leading-5 text-[#1E293B]">
-            {ADJ_LIST_CPP_WEIGHTED_UNDIRECTED.join('\n')}
+          <pre className="overflow-x-auto bg-[#FBF8F3] p-3 font-mono text-xs leading-5 text-[#29211B]">
+            {toPlainCodeLines(ADJ_LIST_CPP_WEIGHTED_UNDIRECTED, false).join('\n')}
           </pre>
         </div>
       </div>
@@ -136,47 +139,11 @@ export function AdjacencyListVisualizer() {
 
   return (
     <div className="space-y-5">
-      {/* Topic Header */}
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'L-14'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Space O(V + E)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Adjacency List Representation
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Trace how edges populate <code>adj[u]</code> linked buckets in{' '}
-              <code>O(V + E)</code> space compared to an{' '}
-              <code>O(V^2)</code> Adjacency Matrix.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/graphs/adjacency-list"
+        title="Adjacency List Representation"
+        plainSummary="Stores each vertex's neighbors in a dynamic list adj[u] using O(V + E) memory instead of an O(V^2) matrix."
+      />
 
       <TopicTabs
         studyData={ADJACENCY_LIST_STUDY_DATA}
@@ -186,6 +153,7 @@ export function AdjacencyListVisualizer() {
             steps={steps}
             pseudocode={ADJ_LIST_PSEUDOCODE}
             cppCode={cppCode}
+            codeExplanations={codeExplanations}
             defaultCodeTab="cpp"
             inputControls={
               <div className="space-y-3">

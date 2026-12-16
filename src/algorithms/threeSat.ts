@@ -1,5 +1,5 @@
 import type { TreeNodeDatum } from '@/components/visualizers/StateSpaceTree';
-import type { SimulationStep } from '@/types/simulation';
+import type { CodeBlockExplanation, SimulationStep } from '@/types/simulation';
 
 export interface SatLiteral {
   varIndex: number; // 0-based (0 -> x1, 1 -> x2, ...)
@@ -94,16 +94,44 @@ export const THREE_SAT_PRESETS: SatPreset[] = [
 ];
 
 export const THREE_SAT_PSEUDOCODE: string[] = [
-  'function solve3SAT(depth, assign, clauses):',
-  '  status <- evaluateClauses(clauses, assign)',
-  '  if any clause is FALSIFIED:',
-  '    prune branch; return false',
-  '  if depth == numVars:',
-  '    recordSolution(assign); return true',
-  '  for val in {True, False}:',
-  '    assign[depth] <- val',
-  '    solve3SAT(depth + 1, assign, clauses)',
-  '    assign[depth] <- UNASSIGNED  // backtrack',
+  'Algorithm solve3SAT(depth, assign, clauses):',
+  '  Evaluate every clause under current partial assignment',
+  '  If any clause has ALL 3 literals False (FALSIFIED):',
+  '    Prune this entire subtree immediately and return false',
+  '  If all variables are assigned (depth == numVars):',
+  '    Record satisfying truth assignment and return true',
+  '  For val in {True, False}:',
+  '    Assign variable x_(depth + 1) = val',
+  '    Recurse: solve3SAT(depth + 1, assign, clauses)',
+  '    Reset x_(depth + 1) = UNASSIGNED (backtrack)',
+];
+
+export const THREE_SAT_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
+  {
+    id: 'sat-prune',
+    title: 'Early Clause Evaluation & Falsified Subtree Pruning',
+    lineRange: [1, 4],
+    explanation:
+      'Every clause is an OR of 3 literals (for example `x1 OR !x2 OR x3`). If even ONE literal is True, that clause is already Satisfied. If ALL 3 literals become False before the leaf, no extension below can rescue the AND-formula—so prune immediately!',
+    examTrap:
+      'In 3-CNF (`clause1 AND clause2 AND ...`), ALL clauses must be True, while inside each clause only AT LEAST ONE literal needs to be True.',
+  },
+  {
+    id: 'sat-leaf',
+    title: 'Base Case: Full Assignment Reached Without Falsification',
+    lineRange: [5, 6],
+    explanation:
+      'If `depth == numVars` and no clause is falsified, every clause must contain at least one True literal—meaning we found a valid certificate verifiable in O(m) time!',
+  },
+  {
+    id: 'sat-branch',
+    title: 'Branch True / False Binary State-Space Tree',
+    lineRange: [7, 10],
+    explanation:
+      'Pick `True` then `False` for variable `x_(depth+1)`, explore the subtree, and unassign on return so sibling branches start cleanly. Worst-case tree explores O(2^n) assignments.',
+    examTrap:
+      'Don’t confuse 2-SAT (in P) or 3-DNF (in P) with 3-CNF 3-SAT (NP-Complete)!',
+  },
 ];
 
 export function formatLiteral(lit: SatLiteral): string {

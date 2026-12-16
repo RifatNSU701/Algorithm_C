@@ -1,22 +1,20 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Crown } from 'lucide-react';
+import { Crown } from 'lucide-react';
 import {
+  N_QUEENS_CODE_EXPLANATIONS,
   N_QUEENS_CPP,
   N_QUEENS_PSEUDOCODE,
   generateNQueensSteps,
 } from '@/algorithms/nQueens';
 import { N_QUEENS_STUDY_DATA } from '@/data/module3';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { StateSpaceTree } from '@/components/visualizers/StateSpaceTree';
 
 export function NQueensVisualizer() {
-  const topic = getTopicByRoute('/backtracking/n-queens');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [boardSize, setBoardSize] = useState<number>(4);
   const [findAll, setFindAll] = useState<boolean>(false);
@@ -26,50 +24,12 @@ export function NQueensVisualizer() {
     [boardSize, findAll]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Backtracking'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(N!)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              N-Queens Problem
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Place <code>N</code> queens row-by-row with O(1) column, main
-              diagonal (<code>r - c</code>), and anti-diagonal (<code>r + c</code>)
-              pruning.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/backtracking/n-queens"
+        plainSummary="Places N queens on an N x N chessboard (one per row) so no two queens attack each other horizontally, vertically, or diagonally."
+      />
 
       <TopicTabs
         studyData={N_QUEENS_STUDY_DATA}
@@ -78,6 +38,7 @@ export function NQueensVisualizer() {
             steps={steps}
             pseudocode={N_QUEENS_PSEUDOCODE}
             cppCode={N_QUEENS_CPP}
+            codeExplanations={N_QUEENS_CODE_EXPLANATIONS}
             defaultCodeTab="cpp"
             inputControls={
               <div className="flex flex-wrap items-center justify-between gap-3">

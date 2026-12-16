@@ -1,17 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { BookOpen, Check } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { MST_EXAM_PRESETS } from '@/data/graphs';
 import {
   KRUSKAL_PSEUDOCODE,
+  KRUSKAL_PSEUDOCODE_EXPLANATIONS,
   generateKruskalSteps,
   type KruskalEdgeStatus,
 } from '@/algorithms/kruskal';
 import { KRUSKAL_STUDY_DATA } from '@/data/module1';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { GraphCanvas } from '@/components/visualizers/GraphCanvas';
 
@@ -198,9 +198,6 @@ function MstPropertiesCallout() {
 }
 
 export function KruskalVisualizer() {
-  const topic = getTopicByRoute('/graphs/kruskal');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
-
   const [presetId, setPresetId] = useState<string>(MST_EXAM_PRESETS[0].id);
   const [showPropertyCard, setShowPropertyCard] = useState<boolean>(false);
 
@@ -215,49 +212,12 @@ export function KruskalVisualizer() {
     [activePreset]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'L-15'}
-              </span>
-              <span className="rounded border border-[#2563EB]/30 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1E40AF]">
-                Theory + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O(E log E)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              MST Properties &amp; Kruskal&apos;s Algorithm
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Sort edges ascending by weight and merge disjoint components using
-              Disjoint Set Union (Path Compression + Union by Rank).
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/graphs/kruskal"
+        plainSummary="Sorts all edges lightest-first and greedily builds a Minimum Spanning Tree while rejecting cycles with Union-Find."
+      />
 
       <TopicTabs
         studyData={KRUSKAL_STUDY_DATA}
@@ -269,7 +229,8 @@ export function KruskalVisualizer() {
             <SimulationShell
               steps={steps}
               pseudocode={KRUSKAL_PSEUDOCODE}
-              pseudocodeTitle="Kruskal + DSU Pseudocode"
+              pseudocodeTitle="Kruskal + DSU"
+              pseudocodeExplanations={KRUSKAL_PSEUDOCODE_EXPLANATIONS}
               inputControls={
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">

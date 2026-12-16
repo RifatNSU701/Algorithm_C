@@ -175,7 +175,7 @@ export const DIJKSTRA_PRESETS: GraphPreset[] = [
   },
   {
     id: 'dijkstra-negative',
-    name: 'Why Dijkstra Fails (Negative Edge)',
+    name: 'Watch Dijkstra Fail (Negative Edge)',
     description:
       '4-vertex counterexample where greedy vertex locking misses a shorter path via a negative edge.',
     hasNegativeEdge: true,

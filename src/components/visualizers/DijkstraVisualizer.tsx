@@ -1,18 +1,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Check } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { DIJKSTRA_PRESETS } from '@/data/graphs';
 import {
+  DIJKSTRA_CODE_EXPLANATIONS,
   DIJKSTRA_CPP_CODE,
   DIJKSTRA_PSEUDOCODE,
   generateDijkstraSteps,
   type DijkstraVertexStatus,
 } from '@/algorithms/dijkstra';
 import { DIJKSTRA_STUDY_DATA } from '@/data/module2';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { GraphCanvas } from '@/components/visualizers/GraphCanvas';
 
@@ -25,9 +25,6 @@ const STATUS_STYLE: Record<DijkstraVertexStatus, string> = {
 };
 
 export function DijkstraVisualizer() {
-  const topic = getTopicByRoute('/graphs/dijkstra');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
-
   const [presetId, setPresetId] = useState<string>(DIJKSTRA_PRESETS[0].id);
   const [sourceVertex, setSourceVertex] = useState<number>(0);
 
@@ -48,49 +45,12 @@ export function DijkstraVisualizer() {
     [activePreset, safeSource]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'L-16'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Time O((V + E) log V)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Dijkstra&apos;s Algorithm
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Single-source shortest paths for non-negative edge weights using
-              min-heap extraction, stale-entry skipping, and edge relaxation.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/graphs/dijkstra"
+        plainSummary="Finds the shortest path from one source to every other vertex when all edge weights are non-negative."
+      />
 
       <TopicTabs
         studyData={DIJKSTRA_STUDY_DATA}
@@ -99,19 +59,20 @@ export function DijkstraVisualizer() {
             {activePreset.hasNegativeEdge ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-lg border border-[#DC2626]/50 bg-[#FEE2E2]/70 px-4 py-3 text-xs text-[#991B1B]"
+                className="flex items-start gap-3 rounded-lg border border-[#EA580C] bg-[#FFEDD5] px-4 py-3 text-xs text-[#9A3412]"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
                 <div>
-                  <div className="font-semibold">
-                    Educational Counterexample: Why Dijkstra Fails on Negative Edges
+                  <div className="font-bold">
+                    Watch Dijkstra Fail (Negative Edge): Why Greedy Locking Breaks
                   </div>
                   <p className="mt-0.5 leading-relaxed">
-                    This preset contains a negative edge (<code>2 &rarr; 1, w = -2</code>).
-                    Watch how Dijkstra pops vertex <code>1</code> early at{' '}
-                    <code>d = 4</code> and locks it before discovering the cheaper path{' '}
-                    <code>0 &rarr; 2 &rarr; 1</code> of total weight <code>3</code>{' '}
-                    (making <code>dist[3] = 5</code> instead of <code>4</code>).
+                    This graph has a negative edge (<code>2 &rarr; 1, weight = -2</code>).
+                    Step through and watch Dijkstra lock Vertex <code>1</code> too early at
+                    cost <code>4</code>—missing the cheaper route{' '}
+                    <code>0 &rarr; 2 &rarr; 1</code> (cost <code>5 - 2 = 3</code>), which leaves
+                    Vertex <code>3</code> stuck at <code>5</code> instead of the true shortest
+                    distance <code>4</code>!
                   </p>
                 </div>
               </div>
@@ -121,6 +82,7 @@ export function DijkstraVisualizer() {
               steps={steps}
               pseudocode={DIJKSTRA_PSEUDOCODE}
               cppCode={DIJKSTRA_CPP_CODE}
+              codeExplanations={DIJKSTRA_CODE_EXPLANATIONS}
               defaultCodeTab="cpp"
               inputControls={
                 <div className="flex flex-wrap items-center justify-between gap-3">

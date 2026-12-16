@@ -1,23 +1,20 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
 import {
+  NAIVE_CODE_EXPLANATIONS,
   NAIVE_CPP_CODE,
   NAIVE_PRESETS,
   NAIVE_PSEUDOCODE,
   generateNaiveMatchingSteps,
 } from '@/algorithms/naiveMatching';
 import { NAIVE_MATCHING_STUDY_DATA } from '@/data/module4';
-import { getTopicByRoute } from '@/data/syllabus';
-import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 import { SimulationShell } from '@/components/engine/SimulationShell';
+import { TopicHeaderBanner } from '@/components/study/TopicHeaderBanner';
 import { TopicTabs } from '@/components/study/TopicTabs';
 import { SEMANTIC_PALETTE } from '@/types/simulation';
 
 export function NaiveVisualizer() {
-  const topic = getTopicByRoute('/strings/naive');
-  const { hasHydrated, isStudied, toggleStudied } = useStudyProgress();
 
   const [text, setText] = useState<string>(NAIVE_PRESETS[0].text);
   const [pattern, setPattern] = useState<string>(NAIVE_PRESETS[0].pattern);
@@ -27,50 +24,12 @@ export function NaiveVisualizer() {
     [pattern, text]
   );
 
-  const studied = topic && hasHydrated ? isStudied(topic.id) : false;
-
   return (
     <div className="space-y-5">
-      <header className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded border border-[#E2E0D8] bg-[#F3F2EE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#44403C]">
-                {topic?.lectureTag ?? 'Strings'}
-              </span>
-              <span className="rounded border border-[#D97706]/40 bg-[#FEF3C7] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#92400E]">
-                Code + Simulation
-              </span>
-              <span className="font-mono text-[11px] text-[#57534E]">
-                Worst O(n · m)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl font-semibold tracking-tight text-[#18181B]">
-              Naive Pattern Matching
-            </h1>
-            <p className="mt-1 text-sm text-[#44403C]">
-              Slide pattern <code>P</code> across text <code>T</code> one shift
-              at a time and compare characters left-to-right from index{' '}
-              <code>j = 0</code>.
-            </p>
-          </div>
-
-          {topic ? (
-            <button
-              type="button"
-              onClick={() => toggleStudied(topic.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                studied
-                  ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                  : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#18181B] hover:bg-[#F3F2EE]'
-              }`}
-            >
-              <Check className="h-3.5 w-3.5" />
-              <span>{studied ? 'Marked as Studied' : 'Mark as Studied'}</span>
-            </button>
-          ) : null}
-        </div>
-      </header>
+      <TopicHeaderBanner
+        route="/strings/naive"
+        plainSummary="Finds every occurrence of pattern P in text T by sliding P one position at a time and checking characters left-to-right."
+      />
 
       <TopicTabs
         studyData={NAIVE_MATCHING_STUDY_DATA}
@@ -79,6 +38,7 @@ export function NaiveVisualizer() {
             steps={steps}
             pseudocode={NAIVE_PSEUDOCODE}
             cppCode={NAIVE_CPP_CODE}
+            codeExplanations={NAIVE_CODE_EXPLANATIONS}
             defaultCodeTab="cpp"
             inputControls={
               <div className="space-y-3">

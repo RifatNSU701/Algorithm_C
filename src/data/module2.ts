@@ -3,28 +3,30 @@ import type { TopicStudyData } from '@/types/study';
 export const DIJKSTRA_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      "Dijkstra's algorithm solves Single-Source Shortest Paths (SSSP) on graphs with non-negative edge weights by greedily settling the unsettled vertex with the smallest tentative distance.",
+      "Dijkstra's algorithm finds the shortest path from one starting vertex to all other vertices, assuming no road ever has a negative cost.",
     keyIdea:
-      'Because every edge weight is >= 0, no future path through an unsettled vertex can ever be shorter than the current minimum distance d[u] popped from the min-heap. Thus u is permanently optimal when first popped.',
+      'Think of GPS navigation from home: explore the closest unvisited intersection first. Because every road adds >= 0 minutes, no roundabout path through a farther intersection can beat the closest one already reached!',
     stepsOverview: [
-      'Initialize dist[v] = INF, parent[v] = -1 for all vertices; set dist[src] = 0 and push {src, 0} onto the min-priority queue.',
-      'Pop {u, d} from pq. If d > dist[u], skip it immediately as a stale heap entry.',
-      'Scan every outgoing edge (u -> v, w) in adj[u]: if dist[u] + w < dist[v], update dist[v] = dist[u] + w, parent[v] = u, and push {v, dist[v]}.',
-      'Reconstruct shortest path to any target t by following parent[t] backwards to src.',
+      'Set dist[] = INT_MAX, parent[] = -1; set dist[src] = 0 and push {src, 0} into min-heap.',
+      'Pop {u, d}; if d > dist[u], skip it immediately (stale outdated copy).',
+      'For each outgoing edge (u -> v, w): if dist[u] + w < dist[v], update dist[v], set parent[v] = u, and push {v, dist[v]}.',
+      'Trace parent[] backwards from any destination to reconstruct the shortest path.',
     ],
     pitfalls: [
       'Never use Dijkstra on graphs with negative edges — greedy locking assumes distances only grow along paths.',
-      'Always include `if (cur.d > dist[u]) continue;` after `pq.pop()`; omitting it turns stale entries into redundant O(E^2) work.',
-      'Use `INF = 1e9` (or `long long 1e18`) instead of `INT_MAX` so `dist[u] + e.w` never overflows signed 32-bit integers.',
+      'Always include `if (d > dist[u]) continue;` after `pq.pop()`; omitting it turns stale entries into redundant O(E^2) work.',
+      'When initializing `dist[]` to `INT_MAX`, always guard relaxation with `dist[u] != INT_MAX` before writing `dist[u] + e.w` so signed integers never overflow.',
     ],
   },
   complexity: {
     best: 'O((V + E) log V)',
     average: 'O((V + E) log V)',
-    worst: 'O((V + E) log V) with binary min-heap',
+    worst: 'O((V + E) log V) with min-heap',
     space: 'O(V + E)',
+    keyConstraint: 'FAILS on negative edge weights! Requires all edge weights >= 0.',
+    examRelevance: 'Top-priority Must-Code C++ STL program and classic "why negative edges break greedy" theory question.',
     notes:
-      'Each edge relaxes at most once (up to E heap pushes of cost O(log V)) and each vertex settles once. Without a heap, dense graphs run in O(V^2).',
+      'Each edge relaxes at most once (up to E heap pushes of cost O(log V)) and each vertex settles once.',
   },
   dryRun: {
     title: 'Worked Trace: Standard Exam Graph (6V, 9E, Source = 0)',
@@ -65,12 +67,12 @@ export const DIJKSTRA_STUDY_DATA: TopicStudyData = {
       difficulty: 'Medium',
       marks: '5 Marks',
       question:
-        'In C++ STL Dijkstra, what does `if (cur.d > dist[u]) continue;` do, and why is it preferred over `if (visited[u])`?',
+        'In C++ STL Dijkstra, what does `if (d > dist[u]) continue;` do, and why is it preferred over `if (visited[u])`?',
       hint: 'Consider how multiple {v, d} pairs for the same vertex v accumulate in std::priority_queue.',
       solutionSteps: [
         'Because std::priority_queue lacks decrease-key, each successful relaxation pushes a new {v, newDist} pair while leaving older larger {v, oldDist} entries inside the heap.',
-        'When the smallest entry {v, bestDist} pops first, dist[v] already equals bestDist. When an older entry {v, oldDist} pops later, cur.d > dist[u] is true, so `continue;` skips scanning adj[u] again.',
-        'For non-negative graphs, `cur.d > dist[u]` is exact and avoids needing an extra `visited[]` array.',
+        'When the smallest entry {v, bestDist} pops first, dist[v] already equals bestDist. When an older entry {v, oldDist} pops later, d > dist[u] is true, so `continue;` skips scanning adj[u] again.',
+        'For non-negative graphs, `d > dist[u]` is exact and avoids needing an extra `visited[]` array.',
       ],
       finalAnswer:
         'It skips outdated heap entries in O(1) without needing a decrease-key operation or separate visited array.',
@@ -110,13 +112,13 @@ export const DIJKSTRA_STUDY_DATA: TopicStudyData = {
 export const BELLMAN_FORD_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Bellman–Ford computes Single-Source Shortest Paths even when edge weights are negative, and detects whether any reachable negative-weight cycle exists.',
+      'Bellman–Ford computes shortest paths from one source even when edges have negative weights, and detects any negative-weight cycle that makes shortest paths drop forever.',
     keyIdea:
-      'Any simple shortest path in a V-vertex graph has at most V - 1 edges. Relaxing every edge in Pass k guarantees finding all shortest paths of at most k edges; therefore V - 1 passes suffice unless a negative cycle allows infinite reduction on Pass V.',
+      'Think of a road trip where certain toll booths actually pay you cash refunds (negative weights): you cannot greedily lock a city early like GPS! Instead, repeatedly relax ALL edges V - 1 times, then run Pass V to check if any loop keeps paying free money forever.',
     stepsOverview: [
-      'Initialize dist[v] = INF, parent[v] = -1, and dist[src] = 0.',
-      'Repeat V - 1 times: iterate over all E edges (u, v, w); if dist[u] < INF and dist[u] + w < dist[v], update dist[v] and parent[v].',
-      'Run one final Pass V over all E edges: if any edge STILL satisfies dist[u] + w < dist[v], report a Negative-Weight Cycle.',
+      'Store all directed edges in a flat list; set dist[] = INT_MAX, parent[] = -1, and dist[src] = 0.',
+      'Repeat V - 1 times: check every edge (u -> v, w) and relax if dist[u] != INT_MAX and dist[u] + w < dist[v].',
+      'Run one extra Pass V over all edges: if any distance STILL decreases, report a Negative-Weight Cycle.',
     ],
     pitfalls: [
       'Always guard relaxations with `dist[u] < INF`! Otherwise `INF + (-5)` becomes less than `INF` and falsely relaxes unreachable vertices.',
@@ -125,10 +127,12 @@ export const BELLMAN_FORD_STUDY_DATA: TopicStudyData = {
     ],
   },
   complexity: {
-    best: 'O(V · E) (or O(E) with early-exit flag when no cycle check needed)',
+    best: 'O(V · E)',
     average: 'O(V · E)',
     worst: 'O(V · E)',
     space: 'O(V + E)',
+    keyConstraint: 'Handles negative weights safely; catches reachable negative-weight cycles on Pass V.',
+    examRelevance: 'Must-Code C++ edge-list loop and frequent pass-by-pass hand-trace table on finals.',
     notes:
       'The outer loop executes V - 1 times and each pass scans all E edges in O(E), giving Theta(V · E). Pass V adds O(E).',
   },
@@ -215,14 +219,14 @@ export const BELLMAN_FORD_STUDY_DATA: TopicStudyData = {
 export const FLOYD_WARSHALL_STUDY_DATA: TopicStudyData = {
   intuition: {
     summary:
-      'Floyd–Warshall uses dynamic programming to compute All-Pairs Shortest Paths (APSP) in O(V^3) time by incrementally allowing vertices {0, 1, ..., k} as intermediate nodes.',
+      'Floyd–Warshall builds an All-Pairs Shortest Path distance matrix between every pair of vertices (i, j) by testing one intermediate stepping stone k at a time.',
     keyIdea:
-      'At layer k, the shortest path from i to j using intermediates in {0..k} either avoids k (cost D^(k-1)[i][j]) or passes through k (cost D^(k-1)[i][k] + D^(k-1)[k][j]).',
+      'Picture an airline fare chart between every pair of cities: first allow direct flights only (D^(-1)), then check if flying via Airport 0 is cheaper (D^(0)), then allow layovers at Airport 1 (D^(1)), and so on up to Airport V - 1.',
     stepsOverview: [
-      'Initialize V x V matrix D: D[i][i] = 0, D[u][v] = w(u, v) for direct edges, and INF otherwise.',
-      'Run triple loop: outer k from 0 to V - 1, then i from 0 to V - 1, then j from 0 to V - 1.',
-      'Whenever D[i][k] < INF and D[k][j] < INF, update D[i][j] = min(D[i][j], D[i][k] + D[k][j]).',
-      'After completion (or during updates), any diagonal D[i][i] < 0 indicates a negative-weight cycle involving vertex i.',
+      'Build V x V table D: diagonal D[i][i] = 0, direct edges D[u][v] = w(u, v), missing edges = INF.',
+      'Loop k = 0..V-1 OUTSIDE, then i = 0..V-1, then j = 0..V-1.',
+      'If D[i][k] < INF and D[k][j] < INF: set D[i][j] = min(D[i][j], D[i][k] + D[k][j]).',
+      'Check diagonal D[i][i] < 0 at the end to detect any negative-weight cycle.',
     ],
     pitfalls: [
       'Loop order MUST be `k` outermost (`k -> i -> j`). Putting `i -> j -> k` produces wrong results because intermediate subpaths are not finalized yet!',
@@ -234,9 +238,11 @@ export const FLOYD_WARSHALL_STUDY_DATA: TopicStudyData = {
     best: 'O(V^3)',
     average: 'O(V^3)',
     worst: 'O(V^3)',
-    space: 'O(V^2) in-place DP matrix',
+    space: 'O(V^2) DP matrix',
+    keyConstraint: 'Handles negative edges cleanly; detects negative cycles via D[i][i] < 0 (too slow on huge sparse graphs).',
+    examRelevance: 'High-yield D^(-1)..D^(k) matrix dry-run trace and Dijkstra vs. Bellman–Ford vs. Floyd–Warshall comparison.',
     notes:
-      'Always performs V^3 loop iterations regardless of edge count E. Space is O(V^2) because D^(k) can overwrite D^(k-1) in-place.',
+      'Always performs V^3 loop iterations regardless of edge count E. Space is O(V^2) because D^(k) overwrites D^(k-1) in-place.',
   },
   dryRun: {
     title: 'Worked Trace: 4-Vertex Graph D^(-1) -> D^(3)',

@@ -1,6 +1,10 @@
 import type { GraphEdgeSpec, GraphNodeSpec } from '@/data/graphs';
 import type { EdgeVisualState } from '@/components/visualizers/GraphCanvas';
-import type { SemanticState, SimulationStep } from '@/types/simulation';
+import type {
+  CodeBlockExplanation,
+  SemanticState,
+  SimulationStep,
+} from '@/types/simulation';
 
 export type FloydStepMode = 'cell' | 'layer';
 
@@ -18,16 +22,49 @@ export interface FloydWarshallState {
 }
 
 export const FLOYD_WARSHALL_PSEUDOCODE: string[] = [
-  'function FloydWarshall(n, W):',
-  '  D <- copy of adjacency matrix W  // D^(-1)',
-  '  for k <- 0 to n - 1:',
-  '    for i <- 0 to n - 1:',
-  '      for j <- 0 to n - 1:',
-  '        if D[i][k] < INF and D[k][j] < INF:',
-  '          D[i][j] <- min(D[i][j], D[i][k] + D[k][j])',
-  '  for i <- 0 to n - 1:',
-  '    if D[i][i] < 0: return NEGATIVE_CYCLE',
-  '  return D',
+  'Algorithm FloydWarshall(n, weightMatrix W):',
+  '  Start D = copy of W (D[i][i] = 0, no edge = INF)',
+  '  For each intermediate vertex k from 0 to n - 1:',
+  '    For each start vertex i from 0 to n - 1:',
+  '      For each end vertex j from 0 to n - 1:',
+  '        If both D[i][k] and D[k][j] are reachable (not INF):',
+  '          D[i][j] = min(D[i][j], D[i][k] + D[k][j])',
+  '  Check diagonal entries i from 0 to n - 1:',
+  '    If D[i][i] < 0: report NEGATIVE_CYCLE',
+  '  Return all-pairs shortest distance matrix D',
+];
+
+export const FLOYD_WARSHALL_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
+  {
+    id: 'fw-init',
+    title: 'Initialize Base Matrix D^(-1)',
+    lineRange: [1, 2],
+    explanation:
+      'Copy the direct edge weights into an n x n table D: diagonal entries D[i][i] start at 0, direct edges u -> v start at w(u, v), and missing edges start at INF.',
+  },
+  {
+    id: 'fw-k',
+    title: 'Try Each Intermediate Vertex k (Outermost Loop)',
+    lineRange: [3, 5],
+    explanation:
+      'Layer k answers: "What is the shortest path from i to j using ONLY vertices {0..k} as stepping stones?" Every (i, j) pair tests routing i -> k -> j.',
+    examTrap:
+      'Intermediate vertex k MUST be the outermost loop (`k`, then `i`, then `j`)! Putting `i` or `j` outside uses unfinalized subpaths and gives wrong answers.',
+  },
+  {
+    id: 'fw-relax',
+    title: 'DP Transition Formula',
+    lineRange: [6, 7],
+    explanation:
+      'Compare direct/previous cost D[i][j] against stepping through k (`D[i][k] + D[k][j]`), keeping whichever is smaller. Guard against INF + INF before adding.',
+  },
+  {
+    id: 'fw-cycle',
+    title: 'Detect Negative Cycle on the Diagonal',
+    lineRange: [8, 10],
+    explanation:
+      'Normally the distance from i back to itself is 0. If D[i][i] ever drops below 0, there is a negative-weight closed walk passing through vertex i.',
+  },
 ];
 
 function cloneMatrix(m: number[][]): Array<Array<number | null>> {

@@ -15,6 +15,8 @@ export interface ComplexitySummary {
   average: string;
   worst: string;
   space: string;
+  keyConstraint?: string;
+  examRelevance?: string;
   notes: string;
 }
 
