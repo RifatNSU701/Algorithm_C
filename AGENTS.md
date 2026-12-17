@@ -1,43 +1,43 @@
 # AGENTS.md — CSE246 AlgoStudio Engineering & Design Rules
 
-This document enforces the permanent architectural, visual, and coding standards for **CSE246 AlgoStudio**, a warm, student-friendly interactive study studio for the university Algorithms (CSE246) final exam course.
+This document enforces the permanent architectural, visual, teaching, pseudocode, and coding standards for **CSE246 AlgoStudio**, built so a student who has never seen these algorithms before can learn everything effortlessly before their December 19 final exam.
 
 ---
 
-## 1. Visual Design System (Warm Academic Palette)
+## 1. Visual Design System (Rich Warm Academic Palette)
 
-- **Base Canvas & Surfaces:**
-  - Page Background: warm ivory `#FBF8F3`
+- **Base Canvas & Surfaces (High-Contrast, Light Matte, Zero Neon):**
+  - Page Background: warm cream `#FBF7F0`
   - Surface Cards: pure white `#FFFFFF`
-  - Subtle Panels / Secondary Headers: warm sand `#F7F3EB` / warm parchment `#F5EFE6`
-  - Hairline Borders: `1px solid #E7DEC8` (warm parchment)
-  - Primary Ink: `#29211B` (deep espresso); Muted Ink: `#6B5B4E` (muted cocoa)
-- **Module Color-Coding (consistent across Sidebar dots/strips, Dashboard cards, and Topic banners):**
-  - **Module 1 (Graphs — Rep & MST):** Golden Amber — Accent `#D97706`, Header Tint `#FEF3C7`, Border `#F59E0B`
-  - **Module 2 (Graphs — Shortest Paths):** Warm Orange — Accent `#EA580C`, Header Tint `#FFEDD5`, Border `#FB923C`
-  - **Module 3 (Backtracking & Branch & Bound):** Light Brown / Caramel — Accent `#9A5B25`, Header Tint `#F5E9DC`, Border `#C89B6E`
-  - **Module 4 (String Matching & Complexity):** Warm Terracotta / Ochre — Accent `#B45309`, Header Tint `#FDE8D7`, Border `#D97742`
-  - **Exam Prep Hub (C++ Drills & Cheat Sheet):** Rich Espresso & Gold — Accent `#78350F`, Header Tint `#FEF0C7`, Border `#D97706`
-- **Inside-Topic Section Color-Coding:**
-  - **Golden (`#FEF3C7` / `#D97706`):** "Big Idea in Simple Words" & "Exam Tip / Must-Remember Rule" callout boxes, plus active step banner left accent
-  - **Warm Orange (`#FFEDD5` / `#EA580C`):** Interactive Simulation controls, Play button, and Watch & Learn active tab
-  - **Light Brown (`#F5E9DC` / `#9A5B25`):** Easy Pseudocode & Explained C++ Code section, plus Simple Guide & Dry Run active tab
-  - **Warm Sand (`#F7F3EB` / `#A16207`):** Step-by-Step Hand Trace Dry Run & Exam Questions & Answers section
+  - Explanation Panel / Subtle Cream Tint: `#FAF3EA` (and `#F7EFE3` secondary sand)
+  - Crisp Borders: `1px solid #E6D9C3`
+  - Primary Text: `#261C14` (deep espresso); Secondary Text: `#5C4938` (warm cocoa)
+- **Inside-Topic 4-Step Color Identity (Consistent Across Tabs, Headers & Sections):**
+  1. **Step 1 — Easy Theory & Demo Example (Golden):**
+     - Accent `#C88A04`, Banner/Header `#FEF3C7`, Border `#F59E0B`, Badge `#92400E` on `#FDE68A`
+  2. **Step 2 — Watch Simulation (Warm Orange):**
+     - Accent `#EA580C`, Banner/Header `#FFEDD5`, Border `#FB923C`, Primary buttons `#EA580C` with `#FFFFFF` text
+  3. **Step 3 — Short Pseudocode, C++ Code & Explanations (Light Brown / Caramel):**
+     - Accent `#8B5A2B`, Banner/Header `#F4E7D8`, Border `#C49A6C`, Explanation panel tint `#FAF3EA`
+  4. **Step 4 — Exam Questions & Answers (Warm Terracotta / Amber-Brown):**
+     - Accent `#B45309`, Banner/Header `#FDE8D7`, Border `#D97742`
+- **Module Sidebar & Dashboard Color-Coding:**
+  - **Module 1 (Graphs — Rep & MST):** Golden — Accent `#D97706`, Tint `#FEF3C7`, Border `#F59E0B`
+  - **Module 2 (Graphs — Shortest Paths):** Warm Orange — Accent `#EA580C`, Tint `#FFEDD5`, Border `#FB923C`
+  - **Module 3 (Backtracking & Branch & Bound):** Light Brown — Accent `#8B5A2B`, Tint `#F4E7D8`, Border `#C49A6C`
+  - **Module 4 (Strings & Complexity):** Terracotta — Accent `#B45309`, Tint `#FDE8D7`, Border `#D97742`
+  - **Exam Prep Hub:** Espresso & Gold — Accent `#78350F`, Tint `#FEF0C7`, Border `#D97706`
 - **Typography:**
   - UI & Prose: clean sans-serif (`Inter` via `next/font/google`)
   - Code, Pseudocode, Arrays, Matrices & Complexity Tables: crisp monospace (`JetBrains Mono` via `next/font/google`)
 - **Strict Visual Constraints:**
-  - Strictly **NO** dark mode neon themes.
-  - Strictly **NO** glowing drop shadows or neon blurs.
-  - Strictly **NO** harsh decorative gradients.
-  - Strictly **NO** AI-style filler banners or marketing hype.
-  - Keep surfaces matte, warm, high-contrast, and student-friendly.
-- **Semantic Algorithm State Palette (MUST be consistent across every visualizer):**
-  - **Unvisited / Idle:** `#F1F5F9` fill, `#475569` border
-  - **Active / Current Node or Pointer:** `#FEF3C7` fill, `#D97706` border (amber)
-  - **Relaxed / Frontier / Candidate:** `#DBEAFE` fill, `#2563EB` border (blue)
-  - **Settled / MST / Match / Valid Solution:** `#DCFCE7` fill, `#16A34A` border (green)
-  - **Conflict / Mismatch / Pruned / Negative Cycle:** `#FEE2E2` fill, `#DC2626` border (red)
+  - Strictly **NO** dark mode neon themes, glowing drop shadows, harsh decorative gradients, or marketing filler.
+- **Semantic Algorithm State Palette (Consistent Across Every Visualizer):**
+  - **Unused / Idle:** `#F1F5F9` fill, `#475569` border
+  - **Amber (`Checking Now`):** `#FEF3C7` fill, `#D97706` border
+  - **Blue (`In Queue / Candidate`):** `#DBEAFE` fill, `#2563EB` border
+  - **Green (`Final / Confirmed`):** `#DCFCE7` fill, `#16A34A` border
+  - **Red (`Conflict / Rejected / Pruned`):** `#FEE2E2` fill, `#DC2626` border
 
 ---
 
@@ -57,24 +57,31 @@ This document enforces the permanent architectural, visual, and coding standards
   }
   ```
 - Every `SimulationStep` snapshot must be immutable/self-contained so **Reset**, **Back**, **Play/Pause**, **Next**, **Speed Control (`0.5x`, `1x`, `1.5x`, `2.5x`)**, and **Timeline Scrubbing** operate instantaneously with zero desynchronization.
-- Build deterministic, crisp SVG/DOM visualizers with Tailwind CSS transitions instead of heavy charting or animation libraries so animations never glitch during scrubbing.
 
 ---
 
-## 3. Code & Architecture Standards
+## 3. Strict Short-Pseudocode & Unified C++ Code Standards
 
-- **Exam-Ready C++ Implementations:**
-  - All C++ implementations must be clean, concise, exam-ready, **comment-free** C++ using standard STL (`vector`, `priority_queue`, `string`, `algorithm`) without bloated boilerplate or unnecessary classes, so students can easily trace and write them on paper.
-  - Line numbers in C++ snippets and pseudocode must align cleanly with `activeCodeLines` and `activePseudocodeLines` (1-indexed line numbers).
+- **Strict Short-Pseudocode Standard (NO long wordy sentences):**
+  - Every pseudocode **MUST** be **8 to 18 lines max**.
+  - Write clean, compact, standard exam pseudocode — NOT English paragraphs (e.g. `dist[s] = 0`, `for each (v, w) in adj[u]:`, `if dist[u] + w < dist[v]:`, `return true`).
+  - Every pseudocode **MUST** follow the same 3-part rhythm: **1. Initialize**, **2. Main Loop / Recursion**, **3. Update / Return**.
+- **Strict Unified C++ Code Standard (All 8 Coding Topics):**
+  - Every single C++ implementation **MUST** compile cleanly with `g++ -std=c++17` and share the same beginner-friendly structure:
+    - Standard headers (`#include <iostream>`, `#include <vector>`, `#include <queue>`, `#include <string>`, `#include <climits>`) + `using namespace std;`.
+    - Consistent, simple variable names everywhere: `V`, `E`, `adj`, `u`, `v`, `w`, `dist`, `parent`, `inMST`, `n`, `m`, `text`, `pattern`, `lps`.
+    - Simple, readable functions + a clean minimal `main()` with straightforward input or a ready-to-run example.
+    - Strictly **NO** obscure STL tricks, **NO** templates, **NO** unnecessary classes, **NO** cramped one-liners.
+    - Provide both a clean exam-ready copy and beginner-friendly commented line explanations (toggled via `Show/Hide Beginner Comments`).
 - **Modular TypeScript Layout:**
   - `src/types/` — shared TypeScript types (`simulation.ts`, `syllabus.ts`, `study.ts`).
-  - `src/lib/` — shared warm module theme & color-coding helpers (`moduleTheme.ts`).
-  - `src/algorithms/<topic>.ts` — pure deterministic `SimulationStep<TState>[]` generators, pseudocode lines, and exam-ready C++ source strings.
+  - `src/lib/` — shared warm module theme & code formatting helpers (`moduleTheme.ts`, `codeFormat.ts`).
+  - `src/algorithms/<topic>.ts` — pure deterministic `SimulationStep<TState>[]` generators and synchronized line markers.
   - `src/components/visualizers/<Topic>Visualizer.tsx` — deterministic SVG/DOM canvas + input controls + state inspector rendering.
-  - `src/data/<module>.ts` — theory breakdowns, complexity comparisons, worked dry-run hand-trace tables, and sample exam Q&As.
+  - `src/data/<module>.ts` — zero-knowledge theory, worked mini-demos, short pseudocodes, unified C++ programs, line-by-line explanations, dry-run tables, and sample exam Q&As.
   - `src/components/layout/` — `AppShell.tsx` persistent collapsible syllabus sidebar and study-progress tracking.
-  - `src/components/engine/` — `SimulationShell.tsx` reusable playback, timeline scrubber, synchronized code/pseudocode panel, and narration banner.
-  - `src/components/study/` — `TopicTabs.tsx` tabbed workspace and `TopicHeaderBanner.tsx` color-coded module header.
+  - `src/components/engine/` — `SimulationShell.tsx` reusable playback, timeline scrubber, color legend strip, and narration banner.
+  - `src/components/study/` — `TopicTabs.tsx` 4-step guided workspace and `TopicHeaderBanner.tsx` color-coded module header.
 - **Navigation Integrity:**
   - All syllabus routes in `src/data/syllabus.ts` must resolve to valid App Router pages (`page.tsx`) with zero 404s.
 

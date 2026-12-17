@@ -28,6 +28,58 @@ export interface DryRunTable {
   conclusion: string;
 }
 
+export interface KeyTermEntry {
+  term: string;
+  meaning: string;
+}
+
+export interface TheoryStepEntry {
+  stepTitle: string;
+  detail: string;
+}
+
+export interface WorkedDemoStep {
+  step: string;
+  action: string;
+  stateAfter: string;
+}
+
+export interface WorkedDemoSection {
+  title: string;
+  inputSummary: string;
+  steps: WorkedDemoStep[];
+  finalAnswer: string;
+}
+
+export interface ZeroKnowledgeTheory {
+  whatIsIt: string;
+  realLifeAnalogy: string;
+  keyTerms: KeyTermEntry[];
+  howItWorksSteps: TheoryStepEntry[];
+  workedDemo: WorkedDemoSection;
+  whyItWorksAndRules: string[];
+  whenToUseAndLimits: {
+    bestFor: string;
+    avoidWhen: string;
+    timeComplexity: string;
+    spaceComplexity: string;
+    complexityInWords: string;
+  };
+}
+
+export interface PseudocodeBlockExplanation {
+  lines: string;
+  title: string;
+  explanation: string;
+}
+
+export interface CppBlockExplanation {
+  lines: string;
+  title: string;
+  explanation: string;
+  examTip?: string;
+}
+
 export interface TopicStudyData {
   intuition: {
     summary: string;
@@ -38,4 +90,11 @@ export interface TopicStudyData {
   complexity: ComplexitySummary;
   dryRun: DryRunTable;
   examQuestions: ExamQuestion[];
+
+  theory?: ZeroKnowledgeTheory;
+  shortPseudocode?: string[];
+  pseudocodeExplained?: PseudocodeBlockExplanation[];
+  cppCode?: string;
+  cppCodeWithComments?: string;
+  cppExplained?: CppBlockExplanation[];
 }

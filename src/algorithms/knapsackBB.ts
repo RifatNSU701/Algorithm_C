@@ -71,58 +71,58 @@ export const KNAPSACK_BB_PRESETS: Array<{
 ];
 
 export const KNAPSACK_BB_PSEUDOCODE: string[] = [
-  'Algorithm KnapsackBB(items, Cap, strategy):',
-  '  Sort items descending by value/weight ratio (v[i] / w[i])',
-  '  Set bestProfit = 0; root = (level=-1, W=0, P=0)',
-  '  Compute root.upperBound and push root into frontier',
-  '  While frontier is not empty:',
-  '    Pop node u (Best-First pops highest upperBound first)',
-  '    If u.upperBound <= bestProfit: prune u (cannot beat best)',
-  '    If u is at last item (u.level == n - 1): continue',
-  '    Next item index i = u.level + 1',
-  '    Left child (Take item i): W = u.W + w[i], P = u.P + v[i]',
-  '    If Left.W <= Cap (feasible):',
-  '      If Left.P > bestProfit: update bestProfit = Left.P',
-  '      Compute Left.upperBound',
-  '      If Left.upperBound > bestProfit and i < n - 1: push Left',
-  '    Right child (Skip item i): W = u.W, P = u.P',
-  '    Compute Right.upperBound',
-  '    If Right.upperBound > bestProfit and i < n - 1: push Right',
-  '  Return bestProfit',
+  'KnapsackBB(items, W):',
+  '  sort items descending by v[i] / w[i]',
+  '  bestProfit = 0; root = (-1, wt=0, val=0)',
+  '  root.ub = calcBound(root); push(root)',
+  '  while frontier not empty:',
+  '    u = popNext()',
+  '    if u.ub <= bestProfit: continue  // prune',
+  '    i = u.level + 1; if i >= n: continue',
+  '    take = (i, u.wt + w[i], u.val + v[i])',
+  '    if take.wt <= W:',
+  '      bestProfit = max(bestProfit, take.val)',
+  '      if calcBound(take) > bestProfit: push(take)',
+  '    skip = (i, u.wt, u.val)',
+  '    if calcBound(skip) > bestProfit: push(skip)',
+  '  return bestProfit',
+  'calcBound(u):',
+  '  add whole items j > u.level while wt + w[j] <= W',
+  '  if j < n: ub += (W - wt) * (v[j] / w[j]); return ub',
 ];
 
 export const KNAPSACK_BB_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
   {
     id: 'kbb-sort',
-    title: 'Sort Items by Value-to-Weight Ratio First',
+    title: '1. Sort Items by Value/Weight Ratio & Seed Root',
     lineRange: [1, 4],
     explanation:
-      'Sort all items from highest `v[i] / w[i]` down to lowest before creating the root node. That lets the Fractional Knapsack upper bound be computed greedily in one loop.',
+      'Sort all items from highest `v[i] / w[i]` down to lowest before branching. That lets `calcBound` compute the optimistic Fractional Knapsack ceiling in one greedy scan.',
     examTrap:
-      'Exam trap #1: If you forget to sort descending by v/w FIRST, your upper bounds become invalid and you might prune the true optimal solution!',
+      'If you forget to sort descending by `v[i] / w[i]` FIRST, your upper bounds become wrong and can mistakenly prune the true optimal subset!',
   },
   {
     id: 'kbb-pop',
-    title: 'Pop Most Promising Node & Prune Dead Bounds',
+    title: '2. Pop Next Node & Prune Dead Bounds',
     lineRange: [5, 8],
     explanation:
-      'Even if a node looked good when pushed, `bestProfit` may have improved since then. Checking `u.upperBound <= bestProfit` on pop immediately prunes branches that can no longer beat the current best.',
+      'Best-First pops the node with the highest `ub` (optimistic ceiling) first. If `bestProfit` grew since this node was pushed and `u.ub <= bestProfit`, kill it without expanding.',
   },
   {
-    id: 'kbb-left',
-    title: 'Branch Left (Include Item i)',
+    id: 'kbb-branch',
+    title: '2b. Branch Left (Take Item i) & Right (Skip Item i)',
     lineRange: [9, 14],
     explanation:
-      'Try taking item i. If `W > Cap`, stamp it INFEASIBLE immediately and never push. Otherwise update `bestProfit` if `P > bestProfit`, compute fractional UB, and enqueue only if `UB > bestProfit`.',
+      'Left child includes item `i`: if weight stays `<= W`, update `bestProfit` and push only if `calcBound(take) > bestProfit`. Right child skips item `i` (same weight & profit) and pushes only if `calcBound(skip) > bestProfit`.',
     examTrap:
-      'Remember: 0/1 Knapsack cannot take fractions in real solutions! Fractions are ONLY allowed inside `upperBound` to estimate the optimistic ceiling.',
+      'Remember: 0/1 Knapsack cannot take fractions in real answers! Fractions are ONLY used inside `calcBound` to calculate the optimistic upper ceiling.',
   },
   {
-    id: 'kbb-right',
-    title: 'Branch Right (Exclude Item i)',
+    id: 'kbb-bound',
+    title: '3. Return Best Profit & Fractional Upper Bound Formula',
     lineRange: [15, 18],
     explanation:
-      'Skipping item i keeps W and P unchanged, so its UB ignores item i and fills remaining capacity with items i+1..n-1. Enqueue only if `UB > bestProfit`.',
+      '`calcBound(u)` starts with `u.val`, packs whole remaining items in ratio order while they fit, then multiplies any leftover bag space `(W - wt)` by the next item’s ratio `v[j] / w[j]`. Return `bestProfit` once the frontier empties.',
   },
 ];
 
@@ -315,7 +315,7 @@ export function generateKnapsackBBSteps(
   emitStep({
     title: `Sort Items by v/w & Push Root ${rootId} (UB = ${fmtNum(rootBound.ub)})`,
     explanation: `Sorted ${n} items by descending v/w ratio for Capacity = ${capacity}. Computed root fractional upper bound: ${rootBound.formula}. Strategy: ${strategy.toUpperCase()}.`,
-    pseudo: [1, 2, 3, 4],
+    pseudo: [1, 2, 3, 4, 16, 17, 18],
     formula: rootBound.formula,
     activeNodeId: rootId,
   });
@@ -375,7 +375,7 @@ export function generateKnapsackBBSteps(
     emitStep({
       title: `Expand ${u.nodeId} (UB = ${fmtNum(u.ub)}) -> Branch on ${item.label} (W=${item.weight}, V=${item.value})`,
       explanation: `Popped ${u.nodeId} (P=${u.profit}, W=${u.weight}, UB=${fmtNum(u.ub)}) via ${strategy.toUpperCase()}. Branching left (Take ${item.label}) and right (Skip ${item.label}).`,
-      pseudo: [5, 6, 8, 9],
+      pseudo: [5, 6, 8],
       formula: `Expanding ${u.nodeId}: P = ${u.profit}, W = ${u.weight}, UB = ${fmtNum(u.ub)}`,
       activeNodeId: u.nodeId,
     });
@@ -401,7 +401,7 @@ export function generateKnapsackBBSteps(
       emitStep({
         title: `${leftId} (Take ${item.label}): INFEASIBLE (W = ${leftW} > Cap ${capacity})`,
         explanation: `Taking ${item.label} raises weight to ${leftW} > capacity ${capacity}. Stamp ${leftId} INFEASIBLE and prune immediately.`,
-        pseudo: [10, 11],
+        pseudo: [9, 10],
         formula: `W = ${u.weight} + ${item.weight} = ${leftW} > ${capacity} -> INFEASIBLE`,
         activeNodeId: leftId,
       });
@@ -475,7 +475,7 @@ export function generateKnapsackBBSteps(
       emitStep({
         title: `${leftId} (Take ${item.label}): P=${leftP}, W=${leftW}, UB=${fmtNum(leftBound.ub)}`,
         explanation: `${leftBound.formula}.${updatedBestMsg}${shouldPruneLeft ? ` Since UB <= bestProfit (${bestProfit}), prune ${leftId}.` : isLeaf ? ' Leaf node reached.' : ` Enqueue ${leftId} into live frontier.`}`,
-        pseudo: isNewBest ? [10, 11, 12, 13, 14] : [10, 11, 13, 14],
+        pseudo: isNewBest ? [9, 10, 11, 12, 16, 17, 18] : [9, 10, 12, 16, 17, 18],
         formula: leftBound.formula,
         activeNodeId: leftId,
       });
@@ -546,7 +546,7 @@ export function generateKnapsackBBSteps(
             ? 'Leaf node evaluated.'
             : `Enqueue ${rightId} into live frontier.`
       }`,
-      pseudo: [15, 16, 17],
+      pseudo: [13, 14, 16, 17, 18],
       formula: rightBound.formula,
       activeNodeId: rightId,
     });
@@ -566,7 +566,7 @@ export function generateKnapsackBBSteps(
   emitStep({
     title: `Branch & Bound Complete — Optimal Profit = ${bestProfit}`,
     explanation: `Frontier empty. Expanded ${nodesExpanded} node(s), pruned ${nodesPruned} node(s) (${infeasibleCount} infeasible). Optimal subset: {${bestTakenIds.join(', ') || 'none'}} (Weight = ${bestWeight}/${capacity}, Profit = ${bestProfit}).`,
-    pseudo: [18],
+    pseudo: [15],
     formula: `Optimal Profit = ${bestProfit} (Items: ${bestTakenIds.join(', ') || 'none'}, W = ${bestWeight}/${capacity})`,
     activeNodeId: bestNodeId,
   });

@@ -84,23 +84,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col bg-[#F7F3EB] text-[#29211B]">
+    <div className="flex h-full flex-col bg-[#FAF3EA] text-[#261C14]">
       {/* Brand Header */}
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E7DEC8] bg-[#FEF3C7]/60 px-4">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#E6D9C3] bg-[#FEF3C7]/75 px-4">
         <Link
           href="/"
           onClick={() => isMobile && setMobileMenuOpen(false)}
-          className="flex items-center gap-2.5 text-[#29211B] hover:opacity-85"
+          className="flex items-center gap-2.5 text-[#261C14] hover:opacity-85"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#F59E0B] bg-[#FFFFFF]">
-            <GraduationCap className="h-4 w-4 text-[#D97706]" />
+            <GraduationCap className="h-4 w-4 text-[#C88A04]" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-tight text-[#29211B]">
+            <div className="text-sm font-bold tracking-tight text-[#261C14]">
               CSE246 AlgoStudio
             </div>
-            <div className="text-[11px] font-medium text-[#78350F]">
-              Dec 19 Final Study Guide
+            <div className="text-[11px] font-semibold text-[#92400E]">
+              Dec 19 Final · Step-by-Step
             </div>
           </div>
         </Link>
@@ -239,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </button>
 
                   {!isCollapsed ? (
-                    <ul className="space-y-1 pl-1">
+                    <ul className="space-y-1.5 pl-1 pt-0.5">
                       {mod.topics.map((topic) => {
                         const isActive = pathname === topic.route;
                         const checked = hasHydrated ? isStudied(topic.id) : false;
@@ -247,10 +247,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                         return (
                           <li
                             key={topic.id}
-                            className={`group flex items-start gap-2 rounded-md border px-2 py-2 transition-colors ${
+                            style={
                               isActive
-                                ? 'border-[#FB923C] border-l-4 border-l-[#EA580C] bg-[#FFEDD5]/55 text-[#29211B]'
-                                : 'border-transparent text-[#4B3E35] hover:bg-[#EFE6D5]/65'
+                                ? {
+                                    borderLeftColor: theme.accent,
+                                    borderColor: theme.border,
+                                    backgroundColor: theme.headerTint,
+                                  }
+                                : undefined
+                            }
+                            className={`group flex items-start gap-2.5 rounded-md border px-2.5 py-2 transition-colors ${
+                              isActive
+                                ? 'border-l-4 text-[#261C14]'
+                                : 'border-transparent text-[#5C4938] hover:bg-[#EFE4D4]/75'
                             }`}
                           >
                             <button
@@ -262,7 +271,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                               className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                                 checked
                                   ? 'border-[#16A34A] bg-[#16A34A] text-[#FFFFFF]'
-                                  : 'border-[#C8B9A6] bg-[#FFFFFF] text-transparent hover:border-[#6B5B4E]'
+                                  : 'border-[#C49A6C] bg-[#FFFFFF] text-transparent hover:border-[#5C4938]'
                               }`}
                             >
                               <Check className="h-3 w-3 stroke-[2.5]" />
@@ -277,8 +286,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                                 <span
                                   className={`text-sm leading-snug ${
                                     isActive
-                                      ? 'font-semibold text-[#29211B]'
-                                      : 'font-medium text-[#29211B]'
+                                      ? 'font-bold text-[#261C14]'
+                                      : 'font-medium text-[#261C14]'
                                   } ${checked ? 'text-[#166534]' : ''}`}
                                 >
                                   {topic.title}
@@ -289,7 +298,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                                   </span>
                                 ) : null}
                               </div>
-                              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#6B5B4E]">
+                              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#5C4938]">
                                 <span>{topic.lectureTag}</span>
                                 <span>·</span>
                                 <span className="truncate">
@@ -324,10 +333,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen w-full bg-[#FBF8F3] text-[#29211B]">
+    <div className="flex min-h-screen w-full bg-[#FBF7F0] text-[#261C14]">
       {/* Desktop Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-[#E7DEC8] transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 border-r border-[#E6D9C3] transition-all duration-200 lg:block ${
           sidebarCollapsed ? 'w-0 overflow-hidden border-r-0' : 'w-80'
         }`}
       >
@@ -340,11 +349,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileMenuOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#29211B]/30"
+            className="fixed inset-0 bg-[#261C14]/30"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-80 max-w-[85vw] border-r border-[#E7DEC8]">
+          <aside className="relative z-10 h-full w-80 max-w-[85vw] border-r border-[#E6D9C3]">
             {renderSidebarContent(true)}
           </aside>
         </div>
@@ -353,7 +362,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Academic Header Bar */}
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#E7DEC8] bg-[#FBF8F3] px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#E6D9C3] bg-[#FBF7F0] px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             {/* Mobile Hamburger */}
             <button

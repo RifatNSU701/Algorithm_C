@@ -94,16 +94,16 @@ export const THREE_SAT_PRESETS: SatPreset[] = [
 ];
 
 export const THREE_SAT_PSEUDOCODE: string[] = [
-  'Algorithm solve3SAT(depth, assign, clauses):',
-  '  Evaluate every clause under current partial assignment',
-  '  If any clause has ALL 3 literals False (FALSIFIED):',
-  '    Prune this entire subtree immediately and return false',
-  '  If all variables are assigned (depth == numVars):',
-  '    Record satisfying truth assignment and return true',
-  '  For val in {True, False}:',
-  '    Assign variable x_(depth + 1) = val',
-  '    Recurse: solve3SAT(depth + 1, assign, clauses)',
-  '    Reset x_(depth + 1) = UNASSIGNED (backtrack)',
+  'solve3SAT(depth, assign, clauses):',
+  '  evaluate clauses with assign',
+  '  if any clause is all-False:',
+  '    return false  // prune branch',
+  '  if depth == numVars:',
+  '    save satisfying assign; return true',
+  '  for val in {True, False}:',
+  '    assign[depth] = val',
+  '    solve3SAT(depth + 1, assign, clauses)',
+  '    assign[depth] = UNASSIGNED  // backtrack',
 ];
 
 export const THREE_SAT_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [

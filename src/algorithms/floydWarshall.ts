@@ -22,48 +22,48 @@ export interface FloydWarshallState {
 }
 
 export const FLOYD_WARSHALL_PSEUDOCODE: string[] = [
-  'Algorithm FloydWarshall(n, weightMatrix W):',
-  '  Start D = copy of W (D[i][i] = 0, no edge = INF)',
-  '  For each intermediate vertex k from 0 to n - 1:',
-  '    For each start vertex i from 0 to n - 1:',
-  '      For each end vertex j from 0 to n - 1:',
-  '        If both D[i][k] and D[k][j] are reachable (not INF):',
+  'FloydWarshall(V, W):',
+  '  D = copy of W  (D[i][i] = 0, no edge = INF)',
+  '  for k = 0 to V - 1:',
+  '    for i = 0 to V - 1:',
+  '      for j = 0 to V - 1:',
+  '        if D[i][k] != INF and D[k][j] != INF:',
   '          D[i][j] = min(D[i][j], D[i][k] + D[k][j])',
-  '  Check diagonal entries i from 0 to n - 1:',
-  '    If D[i][i] < 0: report NEGATIVE_CYCLE',
-  '  Return all-pairs shortest distance matrix D',
+  '  for i = 0 to V - 1:',
+  '    if D[i][i] < 0: return NEGATIVE_CYCLE',
+  '  return D',
 ];
 
 export const FLOYD_WARSHALL_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
   {
     id: 'fw-init',
-    title: 'Initialize Base Matrix D^(-1)',
+    title: '1. Initialize Base Matrix D^(-1)',
     lineRange: [1, 2],
     explanation:
-      'Copy the direct edge weights into an n x n table D: diagonal entries D[i][i] start at 0, direct edges u -> v start at w(u, v), and missing edges start at INF.',
+      'Build a V x V table D using direct edges only: set diagonal D[i][i] = 0 (cost to stay at yourself), set D[u][v] = edge weight if a direct road exists, and set INF everywhere else.',
   },
   {
     id: 'fw-k',
-    title: 'Try Each Intermediate Vertex k (Outermost Loop)',
+    title: '2. Unlock One Intermediate Vertex k at a Time',
     lineRange: [3, 5],
     explanation:
-      'Layer k answers: "What is the shortest path from i to j using ONLY vertices {0..k} as stepping stones?" Every (i, j) pair tests routing i -> k -> j.',
+      'Layer k answers: "What is the shortest route from i to j if we are allowed to stop at vertices {0..k} along the way?" We check every pair (i, j) for each stepping-stone k.',
     examTrap:
-      'Intermediate vertex k MUST be the outermost loop (`k`, then `i`, then `j`)! Putting `i` or `j` outside uses unfinalized subpaths and gives wrong answers.',
+      'Vertex `k` MUST be the outermost loop (`k`, then `i`, then `j`)! Swapping `k` inside uses unfinished subpaths and produces wrong answers.',
   },
   {
     id: 'fw-relax',
-    title: 'DP Transition Formula',
+    title: '2b. DP Shortcut Check (Direct vs. Via k)',
     lineRange: [6, 7],
     explanation:
-      'Compare direct/previous cost D[i][j] against stepping through k (`D[i][k] + D[k][j]`), keeping whichever is smaller. Guard against INF + INF before adding.',
+      'First make sure both halves (`i -> k` and `k -> j`) actually exist (`!= INF`). Then ask: is stopping at `k` (`D[i][k] + D[k][j]`) cheaper than the current best `D[i][j]`? Save whichever is smaller.',
   },
   {
     id: 'fw-cycle',
-    title: 'Detect Negative Cycle on the Diagonal',
+    title: '3. Check Diagonal for Negative Cycles & Return',
     lineRange: [8, 10],
     explanation:
-      'Normally the distance from i back to itself is 0. If D[i][i] ever drops below 0, there is a negative-weight closed walk passing through vertex i.',
+      'Starting and ending at the same vertex `i` normally costs 0. If `D[i][i]` ever becomes negative (< 0), vertex `i` sits on a negative-weight cycle.',
   },
 ];
 
@@ -235,8 +235,8 @@ export function generateFloydWarshallSteps(
               ? `D^(${k}): Update D[${i}][${j}] = ${viaK} (via k = ${k})`
               : `D^(${k}): Check D[${i}][${j}] = ${currentStr} (no update)`,
             explanation: improved
-              ? `Path ${i} -> ${k} -> ${j} costs ${d[i][k]} + ${d[k][j]} = ${viaK} < ${currentStr}. Update D[${i}][${j}] = ${viaK}.${i === j && viaK < 0 ? ' Negative diagonal detected!' : ''}`
-              : `Path ${i} -> ${k} -> ${j} costs ${viaK} >= ${currentStr}; keep D[${i}][${j}] = ${currentStr}.`,
+              ? `Detour ${i} -> ${k} -> ${j} costs ${d[i][k]} + ${d[k][j]} = ${viaK}, which beats ${currentStr}. Update D[${i}][${j}] = ${viaK}.${i === j && viaK < 0 ? ' Negative diagonal detected!' : ''}`
+              : `No shorter path via ${k}: ${i} -> ${k} -> ${j} costs ${viaK}, which is not better than ${currentStr}, so keep ${currentStr}.`,
             activePseudocodeLines: improved ? [4, 5, 6, 7] : [4, 5, 6],
             state: {
               layerLabel: `D^(${k})`,

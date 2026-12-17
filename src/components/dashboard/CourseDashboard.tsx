@@ -21,6 +21,45 @@ import { useStudyProgress } from '@/components/providers/StudyProgressProvider';
 
 type FilterMode = 'all' | 'code' | 'theory';
 
+const FOUR_STEP_METHOD = [
+  {
+    step: '1',
+    title: 'Easy Theory & Demo',
+    desc: 'Zero-jargon intro & tiny worked example',
+    bg: '#FEF3C7',
+    border: '#F59E0B',
+    text: '#92400E',
+    pillBg: '#FDE68A',
+  },
+  {
+    step: '2',
+    title: 'Watch Simulation',
+    desc: 'Step through live animations frame by frame',
+    bg: '#FFEDD5',
+    border: '#FB923C',
+    text: '#9A3412',
+    pillBg: '#FDBA74',
+  },
+  {
+    step: '3',
+    title: 'Pseudocode & C++',
+    desc: 'Short 8–18 line flow + commented C++',
+    bg: '#F4E7D8',
+    border: '#C49A6C',
+    text: '#7C4A1D',
+    pillBg: '#E6CCB0',
+  },
+  {
+    step: '4',
+    title: 'Exam Dry Run & Q&As',
+    desc: 'Draw exam trace tables & test yourself',
+    bg: '#FDE8D7',
+    border: '#D97742',
+    text: '#B45309',
+    pillBg: '#FBD3B3',
+  },
+];
+
 const STUDY_PATH_DAYS = [
   {
     day: 'Day 1',
@@ -34,8 +73,8 @@ const STUDY_PATH_DAYS = [
     day: 'Day 2',
     label: 'Day 2: Backtracking & Knapsack',
     route: '/backtracking/permutation',
-    bg: '#F5E9DC',
-    border: '#C89B6E',
+    bg: '#F4E7D8',
+    border: '#C49A6C',
     text: '#7C4A1D',
   },
   {
@@ -88,16 +127,16 @@ export function CourseDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Final Exam Quick-Start Golden Banner */}
-      <section className="overflow-hidden rounded-lg border border-[#F59E0B] bg-[#FFFFFF]">
+      {/* Hero & How to Use This Site Banner */}
+      <section className="overflow-hidden rounded-xl border border-[#F59E0B] bg-[#FFFFFF]">
         <div className="border-b border-[#F59E0B]/40 bg-[#FEF3C7] px-6 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-[#92400E]">
-              <Calendar className="h-4 w-4 text-[#D97706]" />
-              <span>FINAL EXAM QUICK-START BANNER · DECEMBER 19</span>
+              <Calendar className="h-4 w-4 text-[#C88A04]" />
+              <span>DECEMBER 19 FINAL EXAM · BEGINNER-FRIENDLY STUDIO</span>
             </div>
-            <span className="rounded-full border border-[#F59E0B] bg-[#FFFFFF] px-2.5 py-0.5 text-xs font-semibold text-[#92400E]">
-              3-Day Study Plan
+            <span className="rounded-full border border-[#F59E0B] bg-[#FFFFFF] px-2.5 py-0.5 text-xs font-bold text-[#92400E]">
+              No Prior Reading Needed
             </span>
           </div>
         </div>
@@ -105,40 +144,77 @@ export function CourseDashboard() {
         <div className="p-6">
           <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
             <div className="max-w-2xl">
-              <h1 className="text-2xl font-bold tracking-tight text-[#29211B] sm:text-3xl">
-                CSE246 Final Exam Study Guide
+              <h1 className="text-2xl font-bold tracking-tight text-[#261C14] sm:text-3xl">
+                CSE246 Final Exam Guide — Learn Everything from Scratch
               </h1>
-              <p className="mt-2 text-base leading-relaxed text-[#6B5B4E]">
-                Learn every algorithm step by step with visual animations,
-                simple C++ code, line-by-line explanations, and exam practice
-                questions.
+              <p className="mt-2 text-base leading-relaxed text-[#5C4938]">
+                No prior reading needed. Follow Steps 1 to 4 on every topic:
+                Easy Theory &rarr; Live Animation &rarr; Short Code Explained
+                &rarr; Exam Q&amp;As.
               </p>
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2.5">
               <Link
                 href="/exam/code-drills"
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#C2410C]"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-bold text-[#FFFFFF] transition-colors hover:bg-[#C2410C]"
               >
                 <Code2 className="h-4 w-4" />
-                <span>Start with Must-Code C++ (8 Topics)</span>
+                <span>8 Must-Code C++ Topics</span>
               </Link>
               <Link
                 href="/exam/cheat-sheet"
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-[#C89B6E] bg-[#F5E9DC] px-4 py-2.5 text-sm font-semibold text-[#7C4A1D] transition-colors hover:bg-[#EAD6C0]"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#C49A6C] bg-[#F4E7D8] px-4 py-2.5 text-sm font-bold text-[#7C4A1D] transition-colors hover:bg-[#EAD6C0]"
               >
                 <FileSpreadsheet className="h-4 w-4" />
-                <span>Open Final Cheat Sheet</span>
+                <span>Final Cheat Sheet</span>
               </Link>
             </div>
           </div>
 
-          {/* 3-Day Study Path Strip */}
-          <div className="mt-5 rounded-lg border border-[#E7DEC8] bg-[#F7F3EB] p-3.5">
-            <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[#7C4A1D]">
-              Recommended 3-Day Study Path
+          {/* Warm Golden 4-Step Study Method Strip */}
+          <div className="mt-5 rounded-xl border border-[#F59E0B]/60 bg-[#FEF3C7]/45 p-4">
+            <div className="mb-2.5 text-xs font-bold uppercase tracking-wide text-[#92400E]">
+              How to Use This Site (4-Step Study Method Inside Every Topic)
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+              {FOUR_STEP_METHOD.map((item) => (
+                <div
+                  key={item.step}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderColor: item.border,
+                  }}
+                  className="flex items-start gap-2.5 rounded-lg border p-3"
+                >
+                  <span
+                    style={{
+                      backgroundColor: item.pillBg,
+                      color: item.text,
+                    }}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold"
+                  >
+                    {item.step}
+                  </span>
+                  <div className="min-w-0">
+                    <div
+                      style={{ color: item.text }}
+                      className="text-xs font-bold"
+                    >
+                      {item.title}
+                    </div>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#5C4938]">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F59E0B]/30 pt-3">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#7C4A1D]">
+                3-Day Plan:
+              </span>
               {STUDY_PATH_DAYS.map((item, idx) => (
                 <div key={item.day} className="flex items-center gap-2">
                   <Link
@@ -148,13 +224,13 @@ export function CourseDashboard() {
                       borderColor: item.border,
                       color: item.text,
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-85"
+                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-85"
                   >
                     <span>{item.label}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3 w-3" />
                   </Link>
                   {idx < STUDY_PATH_DAYS.length - 1 ? (
-                    <span className="hidden text-sm font-bold text-[#9A5B25] sm:inline">
+                    <span className="hidden text-xs font-bold text-[#8B5A2B] sm:inline">
                       &rarr;
                     </span>
                   ) : null}
@@ -382,8 +458,8 @@ export function CourseDashboard() {
                                 EXAM HUB
                               </span>
                             ) : (
-                              <span className="rounded border border-[#C89B6E] bg-[#F3E5D5] px-2 py-0.5 text-[11px] font-bold text-[#7C4A1D]">
-                                THEORY &amp; DRY RUN
+                              <span className="rounded border border-[#C49A6C] bg-[#F4E7D8] px-2 py-0.5 text-[11px] font-bold text-[#7C4A1D]">
+                                THEORY &amp; TRACE
                               </span>
                             )}
                           </div>

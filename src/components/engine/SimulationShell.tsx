@@ -58,8 +58,8 @@ export function SimulationShell<TState>({
   steps,
   pseudocode,
   cppCode,
-  pseudocodeTitle = 'Simple Pseudocode',
-  cppTitle = 'Easy C++ Code',
+  pseudocodeTitle = 'Short Pseudocode',
+  cppTitle = 'Easy C++',
   defaultCodeTab = 'pseudocode',
   codeExplanations,
   pseudocodeExplanations,
@@ -350,17 +350,17 @@ export function SimulationShell<TState>({
       {/* Prominent Golden Step Explanation Box */}
       <section
         aria-live="polite"
-        className="rounded-lg border border-[#F59E0B]/60 border-l-4 border-l-amber-500 bg-amber-50/70 px-4 py-3.5"
+        className="rounded-lg border border-[#F59E0B] border-l-4 border-l-[#C88A04] bg-[#FEF3C7]/60 px-4 py-3.5"
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="rounded-md border border-[#D97706]/50 bg-[#FEF3C7] px-2.5 py-0.5 font-mono text-xs font-bold text-[#92400E]">
+          <span className="rounded-md border border-[#F59E0B] bg-[#FDE68A] px-2.5 py-0.5 font-mono text-xs font-bold text-[#92400E]">
             Step {safeIndex + 1} of {totalSteps}
           </span>
-          <h3 className="text-base font-semibold text-[#29211B]">
+          <h3 className="text-base font-bold text-[#261C14]">
             {currentStep.title}
           </h3>
         </div>
-        <p className="mt-1.5 text-base leading-relaxed text-[#29211B]">
+        <p className="mt-1.5 text-base leading-relaxed text-[#261C14]">
           {currentStep.explanation}
         </p>
       </section>
@@ -375,26 +375,24 @@ export function SimulationShell<TState>({
           }`}
         >
           {/* Main SVG/DOM Visualizer Canvas */}
-          <div className="overflow-hidden rounded-lg border border-[#E7DEC8] bg-[#FFFFFF]">
-            <div className="flex items-center justify-between border-b border-[#E7DEC8] bg-[#FFEDD5]/60 px-4 py-2.5">
+          <div className="overflow-hidden rounded-lg border border-[#FB923C]/70 bg-[#FFFFFF]">
+            <div className="flex items-center justify-between border-b border-[#FB923C]/40 bg-[#FFEDD5] px-4 py-2.5">
               <span className="text-xs font-bold uppercase tracking-wide text-[#9A3412]">
-                Interactive Visual Canvas
+                Live Algorithm Canvas
               </span>
               {showLegend ? (
-                <span className="hidden text-[11px] font-medium text-[#9A3412]/80 sm:inline">
-                  Live Color Guide Below
+                <span className="text-[11px] font-semibold text-[#9A3412]">
+                  Follow colors below
                 </span>
               ) : null}
             </div>
 
-            <div className="p-4">{renderCanvas(currentStep, safeIndex)}</div>
-
             {showLegend ? (
               <div
                 aria-label="Visualizer color legend"
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#E7DEC8] bg-[#FBF8F3] px-4 py-2.5"
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E6D9C3] bg-[#FBF7F0] px-4 py-2.5"
               >
-                <span className="text-[11px] font-bold uppercase tracking-wide text-[#6B5B4E]">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#5C4938]">
                   Colors:
                 </span>
                 {(['active', 'frontier', 'settled', 'conflict', 'idle'] as const).map(
@@ -403,7 +401,7 @@ export function SimulationShell<TState>({
                     return (
                       <span
                         key={key}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#29211B]"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#261C14]"
                       >
                         <span
                           className="inline-block h-3 w-3 shrink-0 rounded-sm border"
@@ -419,6 +417,8 @@ export function SimulationShell<TState>({
                 )}
               </div>
             ) : null}
+
+            <div className="p-4">{renderCanvas(currentStep, safeIndex)}</div>
           </div>
 
           {/* Live State Inspector Slot */}

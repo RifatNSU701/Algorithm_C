@@ -30,16 +30,16 @@ export function TopicHeaderBanner({
 
   return (
     <header
-      className="overflow-hidden rounded-lg border border-[#E7DEC8] border-t-4 bg-[#FFFFFF]"
+      className="overflow-hidden rounded-xl border border-[#E6D9C3] border-t-4 bg-[#FFFFFF]"
       style={{ borderTopColor: theme.accent }}
     >
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7DEC8] px-5 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6D9C3] px-5 py-2.5"
         style={{ backgroundColor: theme.headerTint }}
       >
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold"
             style={{
               backgroundColor: '#FFFFFF',
               borderColor: theme.border,
@@ -47,7 +47,7 @@ export function TopicHeaderBanner({
             }}
           >
             <span
-              className="h-2 w-2 rounded-full"
+              className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: theme.dotColor }}
             />
             <span>
@@ -58,17 +58,17 @@ export function TopicHeaderBanner({
           {topic?.isCodeTopic ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-[#FB923C] bg-[#FFEDD5] px-2.5 py-0.5 text-xs font-bold text-[#EA580C]">
               <Code2 className="h-3.5 w-3.5" />
-              <span>Must-Code for Exam</span>
+              <span>MUST CODE FOR EXAM</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#C89B6E] bg-[#F3E5D5] px-2.5 py-0.5 text-xs font-bold text-[#7C4A1D]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#C49A6C] bg-[#F4E7D8] px-2.5 py-0.5 text-xs font-bold text-[#7C4A1D]">
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Dry Run &amp; Theory</span>
+              <span>THEORY &amp; DRY RUN</span>
             </span>
           )}
 
           {displayComplexity ? (
-            <span className="rounded border border-[#E7DEC8] bg-[#FFFFFF] px-2 py-0.5 font-mono text-xs font-medium text-[#6B5B4E]">
+            <span className="rounded border border-[#E6D9C3] bg-[#FFFFFF] px-2 py-0.5 font-mono text-xs font-medium text-[#5C4938]">
               {displayComplexity}
             </span>
           ) : null}
@@ -81,7 +81,7 @@ export function TopicHeaderBanner({
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold transition-colors ${
               studied
                 ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                : 'border-[#E7DEC8] bg-[#FFFFFF] text-[#29211B] hover:bg-[#F7F3EB]'
+                : 'border-[#E6D9C3] bg-[#FFFFFF] text-[#261C14] hover:bg-[#FAF3EA]'
             }`}
           >
             <Check className="h-3.5 w-3.5" />
@@ -91,16 +91,13 @@ export function TopicHeaderBanner({
       </div>
 
       <div className="p-5">
-        <h1 className="text-2xl font-bold tracking-tight text-[#29211B]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#261C14]">
           {displayTitle}
         </h1>
         {displaySummary ? (
-          <div className="mt-2.5 rounded-md border border-[#E7DEC8] bg-[#F7F3EB] px-3.5 py-2.5 text-sm leading-relaxed text-[#29211B]">
-            <span className="font-semibold text-[#7C4A1D]">
-              What does this do?{' '}
-            </span>
+          <p className="mt-2 rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] px-3.5 py-2.5 text-sm leading-relaxed text-[#261C14]">
             {displaySummary}
-          </div>
+          </p>
         ) : null}
       </div>
     </header>

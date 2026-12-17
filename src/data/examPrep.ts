@@ -64,6 +64,7 @@ export interface CodeDrillEntry {
   category: DrillCategory;
   lectureTag: string;
   goal: string;
+  goldenTrap: string;
   summary3Steps: [string, string, string];
   dataStructures: string;
   timeComplexity: string;
@@ -82,31 +83,32 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-14',
     goal: 'Store V vertices and E edges in O(V + E) space and iterate over each vertex u’s incident neighbors in O(deg(u)) time.',
+    goldenTrap: 'For undirected graphs, NEVER forget to add the edge in BOTH directions (`adj[u]` AND `adj[v]`), or half the graph becomes unreachable!',
     summary3Steps: [
-      'Create n empty vectors (`adj(n)`)—one neighbor bucket for each vertex.',
+      'Create `V` empty vectors (`adj(V)`)—one neighbor bucket for each vertex `0..V-1`.',
       'For each input edge `(u, v, w)`, push `{v, w}` to `adj[u]` (and push `{u, w}` to `adj[v]` if undirected).',
-      'Loop `u = 0..n-1` and range-for over `adj[u]` to visit only actual neighbors.',
+      'Loop `u = 0..V-1` and range-for over `adj[u]` to visit only actual neighbors.',
     ],
     dataStructures:
-      'vector<vector<int>> adj(n) (unweighted) or vector<vector<Edge>> adj(n) (weighted)',
+      'vector<vector<int>> adj(V) (unweighted) or vector<vector<pair<int, int>>> adj(V) (weighted)',
     timeComplexity: 'O(V + E) build & traversal',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Read n (vertices) and m (edges); allocate adj of size n.',
-      'For weighted graphs define struct Edge { int to, weight; };.',
-      'Push (v, w) to adj[u]; for undirected graphs also push (u, w) to adj[v].',
-      'Loop u = 0..n-1 and range-for over adj[u] to visit all neighbors.',
+      'Read V (vertices) and E (edges); allocate `adj` of size V.',
+      'For weighted graphs, declare `vector<vector<pair<int, int>>> adj(V);` (same as Prim’s & Dijkstra!).',
+      'Push `{v, w}` to `adj[u]`; for undirected graphs also push `{u, w}` to `adj[v]`.',
+      'Loop `u = 0..V-1` and unpack `v = edge.first, w = edge.second`.',
     ],
     commonMistakes: [
-      'Forgetting the second push_back(u) on undirected graphs.',
-      'Using 1-based input indices without sizing adj(n + 1) or subtracting 1.',
+      'Forgetting the mirror `adj[v].push_back({u, w});` on undirected graphs.',
+      'Using 1-based input indices (1..V) without sizing `adj(V + 1)` or subtracting 1.',
       'Allocating an O(V^2) matrix on sparse graphs where V = 10^5.',
     ],
     variants: [
       {
         id: 'adj-weighted-undir',
         label: 'Weighted Undirected',
-        signature: 'struct Edge { int to, weight; }; vector<vector<Edge>> adj(n);',
+        signature: 'vector<vector<pair<int, int>>> adj(V);',
         codeLines: ADJ_LIST_CPP_WEIGHTED_UNDIRECTED,
         pseudocodeLines: ADJ_LIST_PSEUDOCODE,
         codeExplanations: getAdjListCodeExplanations(false, true),
@@ -114,7 +116,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
       {
         id: 'adj-weighted-dir',
         label: 'Weighted Directed',
-        signature: 'struct Edge { int to, weight; }; vector<vector<Edge>> adj(n);',
+        signature: 'vector<vector<pair<int, int>>> adj(V);',
         codeLines: getAdjListCppCode(true, true),
         pseudocodeLines: ADJ_LIST_PSEUDOCODE,
         codeExplanations: getAdjListCodeExplanations(true, true),
@@ -122,7 +124,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
       {
         id: 'adj-unweighted-undir',
         label: 'Unweighted Undirected',
-        signature: 'vector<vector<int>> adj(n);',
+        signature: 'vector<vector<int>> adj(V);',
         codeLines: ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED,
         pseudocodeLines: ADJ_LIST_PSEUDOCODE,
         codeExplanations: getAdjListCodeExplanations(false, false),
@@ -130,7 +132,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
       {
         id: 'adj-unweighted-dir',
         label: 'Unweighted Directed',
-        signature: 'vector<vector<int>> adj(n);',
+        signature: 'vector<vector<int>> adj(V);',
         codeLines: getAdjListCppCode(true, false),
         pseudocodeLines: ADJ_LIST_PSEUDOCODE,
         codeExplanations: getAdjListCodeExplanations(true, false),
@@ -145,32 +147,33 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-15',
     goal: 'Grow a single Minimum Spanning Tree from start by repeatedly settling the minimum-key unvisited vertex crossing the MST cut.',
+    goldenTrap: 'Two bugs sink Prim’s code: (1) omitting `greater<pair<int, int>>` (turns min-heap into a MAX-heap!), and (2) forgetting `if (inMST[u]) continue;` to skip stale heap copies!',
     summary3Steps: [
-      'Start with `key = INT_MAX`, `inMST = false`, set `key[start] = 0`, and push `{start, 0}` into a min-heap.',
-      'Pop cheapest vertex `u`; skip with `if (inMST[u]) continue;`, otherwise mark `inMST[u] = true` and add `cur.w`.',
-      'For each neighbor `e` not in MST, if `e.w < key[e.to]`, update `key` and `parent`, then push to heap.',
+      'Start with `key = INT_MAX`, `inMST = false`, set `key[s] = 0`, and push `{0, s}` into STL min-heap `pq`.',
+      'Pop `{w, u}`; skip with `if (inMST[u]) continue;`, otherwise mark `inMST[u] = true` and add `w` to `totalWeight`.',
+      'For each neighbor `(v, wt)` not in MST, if `wt < key[v]`, update `key[v]` & `parent[v]` and push `{wt, v}`.',
     ],
     dataStructures:
-      'priority_queue<Node> (min-heap), vector<int> key, parent, vector<bool> inMST',
+      'vector<vector<pair<int, int>>> adj(V), priority_queue<..., greater<pair<int, int>>>, key, parent, inMST',
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Define struct Node { int v, w; bool operator<(const Node& o) const { return w > o.w; } };.',
-      'Initialize key = INT_MAX, parent = -1, inMST = false; set key[start] = 0 and push {start, 0}.',
-      'On pop: check if (inMST[u]) continue; to skip stale heap entries, then mark inMST[u] = true and add cur.w.',
-      'For each neighbor e of u: if (!inMST[e.to] && e.w < key[e.to]), update key, parent, and push {e.to, e.w}.',
+      'Use `priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;` (stores `{weight, vertex}`).',
+      'Initialize `key(V, INT_MAX)`, `parent(V, -1)`, `inMST(V, false)`; set `key[s] = 0` and push `{0, s}`.',
+      'On pop: check `if (inMST[u]) continue;` to skip stale copies, then set `inMST[u] = true; totalWeight += w;`.',
+      'For each `{v, wt}` in `adj[u]`: if `!inMST[v] && wt < key[v]`, update `key[v] = wt`, `parent[v] = u`, and push `{wt, v}`.',
     ],
     commonMistakes: [
-      'Writing `return w < o.w;` in operator< (produces a MAX-heap instead of a MIN-heap!).',
-      'Omitting `if (inMST[u]) continue;`, which double-counts stale heap entries into totalWeight.',
-      'Comparing `key[u] + e.w < key[e.to]` (Dijkstra) instead of single edge weight `e.w < key[e.to]` (Prim).',
+      'Writing `priority_queue<pair<int, int>> pq;` without `greater<>` (creates a MAX-heap!), or pushing `{u, w}` instead of `{w, u}`.',
+      'Omitting `if (inMST[u]) continue;`, which double-counts stale heap entries into `totalWeight`.',
+      'Comparing `key[u] + wt < key[v]` (Dijkstra) instead of single edge weight `wt < key[v]` (Prim).',
     ],
     variants: [
       {
         id: 'prims-stl',
         label: 'C++ STL Min-Heap',
         signature:
-          'struct Node { int v, w; bool operator<(const Node& o) const { return w > o.w; } };',
+          'priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;',
         codeLines: PRIMS_CPP_CODE,
         pseudocodeLines: PRIMS_PSEUDOCODE,
         codeExplanations: PRIMS_CODE_EXPLANATIONS,
@@ -185,24 +188,25 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-16',
     goal: 'Compute shortest path distances from src to all vertices on graphs with non-negative edge weights.',
+    goldenTrap: 'Always include `if (d > dist[u]) continue;` after `pq.pop()`, guard `dist[u] != INT_MAX`, and NEVER run Dijkstra if any edge weight is negative!',
     summary3Steps: [
-      'Initialize `dist(n, INT_MAX)`, set `dist[src] = 0`, and push `{src, 0}` into min-heap `pq`.',
-      'Pop `(u, d)` from `pq` and skip outdated copies immediately with `if (d > dist[u]) continue;`.',
-      'For every outgoing edge `u -> e.to`: if `dist[u] + e.w < dist[e.to]`, update `dist` & `parent` and push to `pq`.',
+      'Initialize `dist(V, INT_MAX)`, set `dist[s] = 0`, and push `{0, s}` into STL min-heap `pq`.',
+      'Pop `{d, u}` from `pq` and skip outdated copies immediately with `if (d > dist[u]) continue;`.',
+      'For every outgoing edge `(v, w)` in `adj[u]`: if `dist[u] + w < dist[v]`, update `dist[v]` & `parent[v]` and push `{dist[v], v}`.',
     ],
     dataStructures:
-      'vector<vector<Edge>> adj, priority_queue<Node> (min-heap), vector<int> dist, parent',
+      'vector<vector<pair<int, int>>> adj(V), priority_queue<..., greater<pair<int, int>>>, dist, parent',
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Initialize dist[0..n-1] = INT_MAX, parent = -1; set dist[src] = 0 and push {src, 0}.',
-      'Pop u = pq.top().v, d = pq.top().d; pq.pop();.',
-      'Skip stale entries immediately: if (d > dist[u]) continue;.',
-      'For each outgoing edge e: if (dist[u] != INT_MAX && dist[u] + e.w < dist[e.to]), update dist, parent, and push {e.to, dist[e.to]}.',
+      'Initialize `dist(V, INT_MAX)`, `parent(V, -1)`; set `dist[s] = 0` and push `{0, s}` into `pq`.',
+      'Pop `d = pq.top().first, u = pq.top().second; pq.pop();`.',
+      'Skip stale entries immediately: `if (d > dist[u]) continue;`.',
+      'For each `{v, w}` in `adj[u]`: if `dist[u] != INT_MAX && dist[u] + w < dist[v]`, update `dist[v]`, `parent[v]`, and push `{dist[v], v}`.',
     ],
     commonMistakes: [
       'Forgetting `if (d > dist[u]) continue;`, causing redundant scanning of outdated heap pairs.',
-      'Adding `INT_MAX + e.w` without checking `dist[u] != INT_MAX` (signed integer overflow!).',
+      'Adding `INT_MAX + w` without checking `dist[u] != INT_MAX` (signed integer overflow!).',
       'Running Dijkstra on negative-weight edges (greedy settling locks suboptimal distances).',
     ],
     variants: [
@@ -210,7 +214,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         id: 'dijkstra-stl',
         label: 'C++ STL Min-Heap',
         signature:
-          'struct Node { int v, d; bool operator<(const Node& o) const { return d > o.d; } };',
+          'priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;',
         codeLines: DIJKSTRA_CPP_CODE,
         pseudocodeLines: DIJKSTRA_PSEUDOCODE,
         codeExplanations: DIJKSTRA_CODE_EXPLANATIONS,
@@ -225,31 +229,32 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'graphs',
     lectureTag: 'L-16',
     goal: 'Compute single-source shortest paths supporting negative edge weights and detect any reachable negative-weight cycle.',
+    goldenTrap: 'Loop `pass = 1` to `V - 1` inclusive (NOT `V`), keep `dist[e.u] != INT_MAX` before relaxing, and run Pass `V` separately to catch negative cycles!',
     summary3Steps: [
-      'Store all directed edges in a flat `edges` list and set `dist(n, INT_MAX)` with `dist[src] = 0`.',
-      'Run `n - 1` outer passes relaxing every edge (guarded by `dist[e.u] != INT_MAX`).',
+      'Store all `E` directed edges in a flat `vector<Edge>` list and set `dist(V, INT_MAX)` with `dist[s] = 0`.',
+      'Run `V - 1` outer passes relaxing every edge (guarded by `dist[e.u] != INT_MAX`).',
       'Run one extra Pass V over all edges: if any distance STILL drops, report a negative-weight cycle.',
     ],
     dataStructures:
-      'struct Edge { int u, v, w; }, vector<Edge> edges, vector<int> dist, parent',
+      'struct Edge { int u, v, w; }, vector<Edge> edges(E), vector<int> dist, parent',
     timeComplexity: 'O(V · E)',
     spaceComplexity: 'O(V + E)',
     recallHints: [
-      'Initialize dist = INT_MAX, parent = -1, dist[src] = 0.',
-      'Run outer pass loop from 1 to n - 1 (exactly V - 1 passes).',
-      'Inside each pass, iterate every edge e: guard `dist[e.u] != INT_MAX` before relaxing `dist[e.u] + e.w < dist[e.v]`.',
-      'Run one more Pass V over all edges: if any edge can still relax, flag hasNegCycle = true.',
+      'Initialize `dist(V, INT_MAX)`, `parent(V, -1)`, `dist[s] = 0`.',
+      'Run outer `pass` loop from `1` to `V - 1` (`for (int pass = 1; pass <= V - 1; pass++)`).',
+      'Inside each pass, iterate every edge `e`: guard `dist[e.u] != INT_MAX` before relaxing `dist[e.u] + e.w < dist[e.v]`.',
+      'Run one more Pass V over all edges: if any edge still shrinks, set `hasNegCycle = true`.',
     ],
     commonMistakes: [
-      'Running `pass <= n` in the main loop or `pass < n - 1` (off-by-one: must be `n - 1` relaxation passes + 1 separate check pass).',
+      'Running `pass <= V` in the main loop or `pass < V - 1` (must be `V - 1` relaxation passes + 1 separate check pass).',
       'Omitting `dist[e.u] != INT_MAX`, allowing unreachable negative edges to overflow or produce false relaxations.',
-      'Forgetting the V-th pass, missing negative-weight cycle detection.',
+      'Forgetting Pass V, missing negative-weight cycle detection.',
     ],
     variants: [
       {
         id: 'bellman-stl',
         label: 'C++ Edge-List Loop',
-        signature: 'struct Edge { int u, v, w; }; vector<Edge> edges(m);',
+        signature: 'struct Edge { int u, v, w; }; vector<Edge> edges(E);',
         codeLines: BELLMAN_FORD_CPP_CODE,
         pseudocodeLines: BELLMAN_FORD_PSEUDOCODE,
         codeExplanations: BELLMAN_FORD_CODE_EXPLANATIONS,
@@ -264,6 +269,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'backtracking',
     lectureTag: 'Backtracking',
     goal: 'Generate all n! distinct orderings of an array or string by recursively fixing one position at a time and restoring state.',
+    goldenTrap: 'In Swap-in-Place, ALWAYS loop `i` from `idx` (not `0`) AND run the second `swap(s[idx], s[i])` after recursion returns to undo your choice!',
     summary3Steps: [
       'Base case: when `idx == s.size()`, print the complete permutation `s` and return.',
       'Loop `i` from `idx` to `n - 1` and `swap(s[idx], s[i])` to lock character `i` into position `idx`.',
@@ -287,7 +293,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
       {
         id: 'perm-swap',
         label: 'Swap-in-Place',
-        signature: 'void generatePermutations(string& s, int idx)',
+        signature: 'void permute(string& s, int idx)',
         codeLines: PERMUTATION_SWAP_CPP,
         pseudocodeLines: PERMUTATION_SWAP_PSEUDOCODE,
         codeExplanations: PERMUTATION_SWAP_CODE_EXPLANATIONS,
@@ -311,6 +317,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'backtracking',
     lectureTag: 'Backtracking',
     goal: 'Place N queens on an N x N board (one per row) checking column, upper-left diagonal, and upper-right diagonal.',
+    goldenTrap: 'NEVER forget `board[row][col] = \'.\';` right after `solve(...)` returns—otherwise leftover queens block all remaining branches!',
     summary3Steps: [
       'Base case: if `row == n`, all `n` queens sit safely on the board—save `board` and return.',
       'For `col = 0..n-1`, call `isSafe(board, row, col, n)` to check straight up, upper-left, and upper-right diagonals.',
@@ -336,7 +343,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
         id: 'nqueens-cpp',
         label: 'Clear Board Grid (isSafe + solve)',
         signature:
-          'bool isSafe(const vector<string>& board, int row, int col, int n); void solve(int row, int n, vector<string>& board, ...);',
+          'bool isSafe(const vector<string>& board, int row, int col, int n); void solve(vector<string>& board, int row, int n, ...);',
         codeLines: N_QUEENS_CPP,
         pseudocodeLines: N_QUEENS_PSEUDOCODE,
         codeExplanations: N_QUEENS_CODE_EXPLANATIONS,
@@ -351,6 +358,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'strings',
     lectureTag: 'Strings',
     goal: 'Find all occurrences of pattern (length m) in text (length n) by testing every starting index i = 0 .. n - m.',
+    goldenTrap: 'Outer loop MUST be `i <= n - m` (inclusive!), with `.size()` cast to `(int)` so `n - m` never underflows when `m > n`!',
     summary3Steps: [
       'Cast text length `n` and pattern length `m` to signed `int` and loop outer start index `i` from `0` to `n - m`.',
       'Inner loop checks `text[i + j] != pattern[j]` from `j = 0..m-1` and `break`s immediately on mismatch.',
@@ -388,6 +396,7 @@ export const CODE_DRILLS: CodeDrillEntry[] = [
     category: 'strings',
     lectureTag: 'Strings',
     goal: 'Find all occurrences of pattern in text in strict linear O(n + m) time without ever moving text pointer i backward.',
+    goldenTrap: 'On mismatch inside `buildLPS`, NEVER reset `len = 0` blindly and NEVER advance `i++`—shrink `len = lps[len - 1]` and re-check the same `i`!',
     summary3Steps: [
       'Build `lps[]` in O(m): on match `len++, lps[i]=len, i++`; on mismatch with `len != 0`, fall back `len = lps[len - 1]` (keep `i`!).',
       'Scan text with `i` and pattern with `j`: on match `i++, j++`; when `j == m`, save match `i - j` and set `j = lps[j - 1]`.',
@@ -429,12 +438,107 @@ export interface CheatSheetRow {
   title: string;
   route: string;
   isCodeTopic: boolean;
+  oneLineIdea: string;
   paradigm: string;
   timeComplexity: string;
   spaceComplexity: string;
   negWeightsOrCycles: string;
   keyExamTrap: string;
 }
+
+export interface DecisionGuideRule {
+  id: string;
+  moduleId: ModuleCategoryId;
+  whenYouNeed: string;
+  pickAlgorithm: string;
+  route: string;
+  complexity: string;
+  why: string;
+}
+
+export const DECISION_GUIDE_RULES: DecisionGuideRule[] = [
+  {
+    id: 'pick-adj',
+    moduleId: 'module-1',
+    whenYouNeed: 'Store a sparse graph in memory cleanly for BFS, DFS, Prim, or Dijkstra',
+    pickAlgorithm: 'Adjacency List',
+    route: '/graphs/adjacency-list',
+    complexity: 'O(V + E) space',
+    why: 'Avoids wasting O(V^2) empty grid space when edges E << V^2.',
+  },
+  {
+    id: 'pick-mst',
+    moduleId: 'module-1',
+    whenYouNeed: 'Minimum cables / roads connecting ALL nodes together with zero cycles',
+    pickAlgorithm: "Kruskal's or Prim's MST",
+    route: '/graphs/kruskal',
+    complexity: 'O(E log E) / O((V+E) log V)',
+    why: 'Use Kruskal on edge lists or disconnected graphs; use Prim from a root with an adjacency list.',
+  },
+  {
+    id: 'pick-dijkstra',
+    moduleId: 'module-2',
+    whenYouNeed: 'Shortest path from 1 source when ALL edge weights are non-negative (w >= 0)',
+    pickAlgorithm: "Dijkstra's Algorithm",
+    route: '/graphs/dijkstra',
+    complexity: 'O((V + E) log V)',
+    why: 'Fast greedy min-heap relaxation; locks closest node safely when no weights are negative.',
+  },
+  {
+    id: 'pick-bf',
+    moduleId: 'module-2',
+    whenYouNeed: 'Shortest path with negative edge weights OR detecting a negative-weight cycle',
+    pickAlgorithm: 'Bellman–Ford',
+    route: '/graphs/bellman-ford',
+    complexity: 'O(V · E)',
+    why: 'Runs V - 1 full edge sweeps and catches negative cycles on Pass V.',
+  },
+  {
+    id: 'pick-fw',
+    moduleId: 'module-2',
+    whenYouNeed: 'Shortest paths between EVERY pair (i, j) on a small or dense graph',
+    pickAlgorithm: 'Floyd–Warshall',
+    route: '/graphs/floyd-warshall',
+    complexity: 'O(V^3)',
+    why: 'Tests each stepping-stone k = 0..V-1 across a clean V x V DP table.',
+  },
+  {
+    id: 'pick-backtrack',
+    moduleId: 'module-3',
+    whenYouNeed: 'ALL permutations, valid N-Queens boards, m-Colorings, or 3-SAT solutions',
+    pickAlgorithm: 'Backtracking (DFS + Undo)',
+    route: '/backtracking/n-queens',
+    complexity: 'Pruned exponential tree',
+    why: 'Tries valid choices, cuts conflict branches early, and undoes state cleanly upon returning.',
+  },
+  {
+    id: 'pick-bb',
+    moduleId: 'module-3',
+    whenYouNeed: 'Maximum profit integer 0/1 Knapsack without dynamic programming table O(nW)',
+    pickAlgorithm: 'Branch & Bound (Best-First)',
+    route: '/branch-and-bound/knapsack',
+    complexity: 'Worst O(2^n)',
+    why: 'Prunes any branch whose fractional Upper Bound <= bestProfit found so far.',
+  },
+  {
+    id: 'pick-kmp',
+    moduleId: 'module-4',
+    whenYouNeed: 'Find all exact pattern occurrences in O(n + m) without backing up text pointer i',
+    pickAlgorithm: 'KMP Pattern Matching',
+    route: '/strings/kmp',
+    complexity: 'O(n + m)',
+    why: 'Uses precomputed lps[] jump table to skip re-matching known prefix borders.',
+  },
+  {
+    id: 'pick-npc',
+    moduleId: 'module-4',
+    whenYouNeed: 'Classify P vs NP vs NP-Complete vs NP-Hard or prove a problem is hard',
+    pickAlgorithm: 'P / NP Classes & Reductions',
+    route: '/complexity/classes',
+    complexity: 'O(n^k) verify for NP',
+    why: 'Show X ∈ NP (fast verifier) + reduce known NPC Y <=_p X (always left-to-right!).',
+  },
+];
 
 export interface GoldenExamRule {
   number: number;
@@ -453,8 +557,8 @@ export const NIGHT_BEFORE_GOLDEN_RULES: GoldenExamRule[] = [
   {
     number: 2,
     topic: 'Prim’s Min-Heap C++',
-    mistake: 'Writing `return w < o.w;` in `operator<` or omitting `if (inMST[u]) continue;`.',
-    fix: 'Flip comparison (`return w > o.w;`) for a min-heap, and skip stale duplicates immediately after `pq.pop()`.',
+    mistake: 'Forgetting `greater<pair<int, int>>` (getting a max-heap), pushing `{vertex, weight}`, or omitting `if (inMST[u]) continue;`.',
+    fix: 'Declare `priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;`, push `{w, v}` (weight FIRST), and skip stale copies.',
   },
   {
     number: 3,
@@ -501,6 +605,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Adjacency List',
     route: '/graphs/adjacency-list',
     isCodeTopic: true,
+    oneLineIdea: 'Give every vertex its own small list of real neighbors instead of a V x V grid.',
     paradigm: 'Graph Representation',
     timeComplexity: 'O(V + E) build/scan',
     spaceComplexity: 'O(V + E)',
@@ -513,6 +618,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: "Kruskal's Algorithm",
     route: '/graphs/kruskal',
     isCodeTopic: false,
+    oneLineIdea: 'Sort all edges lightest-first and add each bridge whose endpoints sit in separate DSU groups.',
     paradigm: 'Greedy + DSU (MST)',
     timeComplexity: 'O(E log E)',
     spaceComplexity: 'O(V + E)',
@@ -525,11 +631,12 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: "Prim's Algorithm",
     route: '/graphs/prims',
     isCodeTopic: true,
+    oneLineIdea: 'Grow one MST tree from start s by repeatedly picking the cheapest wire reaching an outside node.',
     paradigm: 'Greedy + Min-Heap (MST)',
     timeComplexity: 'O((V + E) log V) / O(V^2)',
     spaceComplexity: 'O(V + E)',
     negWeightsOrCycles: 'Handles negative weights (undirected); avoids cycles via inMST[]',
-    keyExamTrap: 'Check `if (inMST[u]) continue;` and reverse `operator<` (`w > o.w`).',
+    keyExamTrap: 'Check `if (inMST[u]) continue;`, use `greater<pair<int, int>>`, and push `{weight, vertex}`.',
   },
   {
     topicId: 'dijkstra',
@@ -537,6 +644,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: "Dijkstra's Algorithm",
     route: '/graphs/dijkstra',
     isCodeTopic: true,
+    oneLineIdea: 'Expand from source s via a min-heap, relaxing outgoing edges of the closest unfinished node.',
     paradigm: 'Greedy + Min-Heap (SSSP)',
     timeComplexity: 'O((V + E) log V)',
     spaceComplexity: 'O(V + E)',
@@ -549,6 +657,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Bellman–Ford Algorithm',
     route: '/graphs/bellman-ford',
     isCodeTopic: true,
+    oneLineIdea: 'Relax every edge in V - 1 full sweeps, then run Pass V to catch any negative-weight cycle.',
     paradigm: 'DP / Edge Relaxation (SSSP)',
     timeComplexity: 'O(V · E)',
     spaceComplexity: 'O(V + E)',
@@ -561,6 +670,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Floyd–Warshall Algorithm',
     route: '/graphs/floyd-warshall',
     isCodeTopic: false,
+    oneLineIdea: 'Update an n x n distance matrix layer-by-layer checking if detouring via node k beats direct cost.',
     paradigm: 'Dynamic Programming (APSP)',
     timeComplexity: 'O(V^3)',
     spaceComplexity: 'O(V^2)',
@@ -573,6 +683,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Permutation Generation',
     route: '/backtracking/permutation',
     isCodeTopic: true,
+    oneLineIdea: 'Choose a letter for slot idx, recurse to idx + 1, then swap back to restore the parent string.',
     paradigm: 'Backtracking',
     timeComplexity: 'O(n · n!)',
     spaceComplexity: 'O(n)',
@@ -585,6 +696,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'N-Queens Problem',
     route: '/backtracking/n-queens',
     isCodeTopic: true,
+    oneLineIdea: 'Place 1 queen per row from top to bottom, pruning unsafe columns/diagonals and removing on backtrack.',
     paradigm: 'Backtracking',
     timeComplexity: 'O(N!)',
     spaceComplexity: 'O(N^2) board / O(N) stack',
@@ -597,6 +709,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Graph Coloring / m-Coloring',
     route: '/backtracking/graph-coloring',
     isCodeTopic: false,
+    oneLineIdea: 'Try colors 1..m on each vertex, skipping any neighbor color and resetting to 0 on backtrack.',
     paradigm: 'Backtracking',
     timeComplexity: 'O(m^V)',
     spaceComplexity: 'O(V)',
@@ -609,6 +722,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: '0/1 Knapsack Branch & Bound',
     route: '/branch-and-bound/knapsack',
     isCodeTopic: false,
+    oneLineIdea: 'Sort by v/w descending, branch Take vs Skip, and kill branches whose fractional UB <= bestProfit.',
     paradigm: 'Branch & Bound (LCBB)',
     timeComplexity: 'Worst O(2^n)',
     spaceComplexity: 'O(2^n) / O(n) LIFO',
@@ -621,6 +735,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'Naive Pattern Matching',
     route: '/strings/naive',
     isCodeTopic: true,
+    oneLineIdea: 'Slide pattern 1 step at a time across text i = 0..n-m and compare characters from j = 0.',
     paradigm: 'Brute Force String Search',
     timeComplexity: 'Best O(n) · Worst O(n · m)',
     spaceComplexity: 'O(1)',
@@ -633,6 +748,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'KMP Pattern Matching',
     route: '/strings/kmp',
     isCodeTopic: true,
+    oneLineIdea: 'Precompute LPS self-overlap table so text pointer i NEVER moves backward on mismatch.',
     paradigm: 'Prefix Automaton / Linear Search',
     timeComplexity: 'O(n + m)',
     spaceComplexity: 'O(m)',
@@ -645,6 +761,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: 'P / NP / NP-Hard / NP-Complete',
     route: '/complexity/classes',
     isCodeTopic: false,
+    oneLineIdea: 'P = fast to solve; NP = fast to verify; NPC = hardest YES/NO problems inside NP ∩ NP-Hard.',
     paradigm: 'Complexity Theory',
     timeComplexity: 'P: O(n^k) solve · NP: O(n^k) verify',
     spaceComplexity: 'Poly-size certificates',
@@ -657,6 +774,7 @@ export const MASTER_CHEAT_SHEET_ROWS: CheatSheetRow[] = [
     title: '3-SAT Problem & State-Space Tree',
     route: '/complexity/three-sat',
     isCodeTopic: false,
+    oneLineIdea: 'Branch T/F on variables x1..xn to satisfy every 3-literal OR-clause; prune if any turns all-False.',
     paradigm: 'NP-Complete / Backtracking',
     timeComplexity: 'Search O(2^n · m) · Verify O(m)',
     spaceComplexity: 'O(n)',
@@ -703,16 +821,16 @@ export const MIXED_PRACTICE_QUIZ: QuizQuestion[] = [
     topicTag: "Prim's Algorithm (L-15)",
     type: 'Multiple Choice',
     question:
-      'In C++ STL Prim’s algorithm using `priority_queue<Node>`, why must we write `return w > o.w;` inside `operator<` AND `if (inMST[u]) continue;` after `pq.pop()`?',
+      'In C++ STL Prim’s algorithm, why do we declare `priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;` with `{weight, vertex}`, AND check `if (inMST[u]) continue;` after `pq.pop()`?',
     options: [
-      'To turn the default max-heap into a min-heap and discard stale heap entries pushed before key[u] settled',
+      'To turn the default max-heap into a min-heap sorted by weight first, and discard stale copies pushed before key[u] settled',
       'To sort edges descending and detect negative cycles',
       'Because std::priority_queue requires strictly increasing weights',
       'To prevent integer overflow on key[u] + w',
     ],
     correctIndex: 0,
     explanation:
-      'std::priority_queue is a max-heap by default (so `w > o.w` makes smaller w highest priority), and lacking decrease-key leaves older larger pairs in the heap until skipped via `inMST[u]`.',
+      'std::priority_queue is a max-heap by default (so `greater<pair<int, int>>` makes smaller `.first` weights highest priority), and lacking decrease-key leaves older larger pairs in the heap until skipped via `inMST[u]`.',
   },
   {
     id: 'quiz-4',
@@ -735,7 +853,7 @@ export const MIXED_PRACTICE_QUIZ: QuizQuestion[] = [
     topicTag: 'Bellman–Ford (L-16)',
     type: 'Multiple Choice',
     question:
-      'In Bellman–Ford on a graph with V vertices and E edges, what happens if you forget `dist[e.u] < INF` when checking `dist[e.u] + e.w < dist[e.v]`?',
+      'In Bellman–Ford on a graph with V vertices and E edges, what happens if you forget `dist[e.u] != INT_MAX` when checking `dist[e.u] + e.w < dist[e.v]`?',
     options: [
       'Runtime improves from O(VE) to O(E log V)',
       'Unreachable negative edges relax `INF + w < INF`, corrupting distances and triggering false negative-cycle reports',
@@ -785,7 +903,7 @@ export const MIXED_PRACTICE_QUIZ: QuizQuestion[] = [
     question:
       'Which permutation is emitted 5th (immediately after ABC, ACB, BAC, BCA) by Swap-in-Place backtracking on "ABC" (starting `for i = idx..n-1`)?',
     options: ['CAB', 'CBA', 'ACB', 'BAC'],
-    correctIndex: 0 + 1,
+    correctIndex: 1,
     explanation:
       'At idx=0, i=2 swaps s[0] and s[2] of "ABC" -> "CBA". Then idx=1, i=1 fixes B -> emits "CBA" 5th, before swapping(1,2) to emit "CAB" 6th!',
   },

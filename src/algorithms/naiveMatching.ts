@@ -34,14 +34,14 @@ export const NAIVE_PRESETS = [
 ];
 
 export const NAIVE_PSEUDOCODE: string[] = [
-  'Algorithm naiveSearch(text, pattern):',
-  '  Let n = length of text, m = length of pattern',
-  '  For starting index i from 0 to n - m:',
-  '    Start pattern pointer j = 0',
-  '    For j from 0 to m - 1: break if text[i + j] != pattern[j]',
-  '      Advance to next pattern character',
-  '    If j == m (all m chars matched): record match at index i',
-  '  Return all match indices',
+  'naiveSearch(text, pattern):',
+  '  n = len(text), m = len(pattern)',
+  '  for i = 0 to n - m:',
+  '    j = 0',
+  '    while j < m and text[i + j] == pattern[j]:',
+  '      j = j + 1',
+  '    if j == m: record match at i',
+  '  return matches',
 ];
 
 export const NAIVE_CPP_CODE: CppCodeLine[] = [
@@ -254,7 +254,7 @@ export function generateNaiveMatchingSteps(
   steps.push({
     stepIndex: steps.length,
     title: `Naive Search Complete — ${matches.length} Match(es) Found`,
-    explanation: `Finished all shifts in ${comparisons} character comparisons (worst-case upper bound (n-m+1)*m = ${worstCaseBound}). Matches at: [${matches.join(', ') || 'none'}].`,
+    explanation: `Finished checking all shifts in ${comparisons} character comparisons (worst-case bound (n-m+1)*m = ${worstCaseBound}). Found matches at index: [${matches.join(', ') || 'none'}].`,
     activePseudocodeLines: [8],
     activeCodeLines: [21, 27],
     state: {

@@ -29,35 +29,57 @@ export interface AdjacencyListState {
 }
 
 export const ADJ_LIST_PSEUDOCODE: string[] = [
-  'Algorithm BuildAndPrintAdjList(V, edges, directed):',
-  '  Create array adj with V empty lists (one list per vertex)',
-  '  For each edge (u, v, w) in edges:',
-  '    Add (v, w) to neighbor list adj[u]',
-  '    If graph is undirected and u != v:',
-  '      Add (u, w) to neighbor list adj[v]',
-  '  For each vertex u from 0 to V - 1:',
-  '    For each neighbor (v, w) inside adj[u]:',
-  '      Print edge u -> (v, w)',
+  'BuildAdjList(V, edges, directed):',
+  '  adj[0..V-1] = empty list',
+  '  for each (u, v, w) in edges:',
+  '    adj[u].push_back((v, w))',
+  '    if not directed and u != v:',
+  '      adj[v].push_back((u, w))',
+  '  for u = 0 to V - 1:',
+  '    for each (v, w) in adj[u]:',
+  '      print u, v, w',
+  '  return adj',
+];
+
+export const ADJ_LIST_PSEUDOCODE_EXPLANATIONS = [
+  {
+    lines: '1 - 2',
+    title: 'Initialize V Empty Neighbor Lists',
+    explanation:
+      'Create one empty dynamic list `adj[u]` for each vertex `0..V-1`. If you skip initializing `V` empty lists first, trying to append to `adj[u]` crashes with an out-of-bounds error.',
+  },
+  {
+    lines: '3 - 6',
+    title: 'Store Each Edge (and Mirror if Undirected)',
+    explanation:
+      'Push `(v, w)` into `adj[u]`. For undirected graphs, you can walk both `u -> v` and `v -> u`, so also push `(u, w)` into `adj[v]`. Forgetting lines 5–6 makes an undirected graph behave as directed.',
+  },
+  {
+    lines: '7 - 10',
+    title: 'Scan Neighbors & Return',
+    explanation:
+      'Visit every vertex `u` and loop only over its own list `adj[u]`. This touches `V + E` (directed) or `V + 2E` (undirected) entries in `O(V + E)` total time—never scanning empty non-edges like a matrix does.',
+  },
 ];
 
 export const ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED: CppCodeLine[] = [
-  { code: '#include <iostream>', comment: 'For reading input (cin) and printing output (cout)' },
-  { code: '#include <vector>', comment: 'Gives us dynamic arrays (vector)' },
+  { code: '#include <iostream>', comment: 'For cin and cout' },
+  { code: '#include <vector>', comment: 'Gives us dynamic neighbor lists' },
   { code: 'using namespace std;' },
   { code: '' },
   { code: 'int main() {' },
-  { code: '    int n, m;', comment: 'n = number of vertices (0..n-1), m = edges' },
-  { code: '    cin >> n >> m;' },
-  { code: '    vector<vector<int>> adj(n);', comment: 'n empty lists: adj[u] holds neighbors of u' },
-  { code: '    for (int i = 0; i < m; i++) {', comment: 'Read each of the m edges one by one' },
+  { code: '    int V, E;', comment: 'V = vertices (0..V-1), E = edges' },
+  { code: '    cin >> V >> E;' },
+  { code: '    vector<vector<int>> adj(V);', comment: 'V empty lists (one per vertex)' },
+  { code: '    for (int i = 0; i < E; i++) {', comment: 'Read all E edges' },
   { code: '        int u, v;' },
   { code: '        cin >> u >> v;' },
   { code: '        adj[u].push_back(v);', comment: 'Connect u -> v' },
-  { code: '        adj[v].push_back(u);', comment: 'Undirected graph: also connect v -> u' },
+  { code: '        adj[v].push_back(u);', comment: 'Undirected: also connect v -> u' },
   { code: '    }' },
-  { code: '    for (int u = 0; u < n; u++) {', comment: 'Visit each vertex u from 0 to n - 1' },
+  { code: '    for (int u = 0; u < V; u++) {' },
   { code: '        cout << u << ": ";' },
-  { code: '        for (int v : adj[u]) {', comment: 'Loop ONLY through u\'s actual neighbors (fast!)' },
+  { code: '        for (int v : adj[u]) {', comment: 'Loop only through real neighbors of u' },
   { code: '            cout << v << " ";' },
   { code: '        }' },
   { code: '        cout << "\\n";' },
@@ -68,27 +90,25 @@ export const ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED: CppCodeLine[] = [
 
 export const ADJ_LIST_CPP_WEIGHTED_UNDIRECTED: CppCodeLine[] = [
   { code: '#include <iostream>', comment: 'For cin and cout' },
-  { code: '#include <vector>', comment: 'For vector<vector<Edge>>' },
+  { code: '#include <vector>', comment: 'Gives us vector<vector<...>>' },
+  { code: '#include <utility>', comment: 'Gives us pair<int, int> (same as Prim & Dijkstra)' },
   { code: 'using namespace std;' },
   { code: '' },
-  { code: 'struct Edge {', comment: 'Bundle neighbor vertex + cost together' },
-  { code: '    int to, weight;' },
-  { code: '};' },
-  { code: '' },
   { code: 'int main() {' },
-  { code: '    int n, m;', comment: 'n = vertices (0..n-1), m = edges' },
-  { code: '    cin >> n >> m;' },
-  { code: '    vector<vector<Edge>> adj(n);', comment: 'Each vertex gets a list of outgoing Edge structs' },
-  { code: '    for (int i = 0; i < m; i++) {' },
+  { code: '    int V, E;', comment: 'V = vertices (0..V-1), E = edges' },
+  { code: '    cin >> V >> E;' },
+  { code: '    vector<vector<pair<int, int>>> adj(V);', comment: 'Each pair stores {neighbor v, weight w}' },
+  { code: '    for (int i = 0; i < E; i++) {', comment: 'Read all E weighted edges' },
   { code: '        int u, v, w;' },
-  { code: '        cin >> u >> v >> w;', comment: 'Read edge (u, v) with cost w' },
+  { code: '        cin >> u >> v >> w;', comment: 'Edge from u to v with cost w' },
   { code: '        adj[u].push_back({v, w});', comment: 'Add {v, w} to u\'s neighbor list' },
-  { code: '        adj[v].push_back({u, w});', comment: 'Undirected graph: add mirror {u, w} to v' },
+  { code: '        adj[v].push_back({u, w});', comment: 'Undirected: add mirror {u, w} to v\'s list' },
   { code: '    }' },
-  { code: '    for (int u = 0; u < n; u++) {' },
+  { code: '    for (int u = 0; u < V; u++) {' },
   { code: '        cout << u << ": ";' },
-  { code: '        for (const Edge& e : adj[u]) {', comment: 'Read each stored neighbor of u without copying' },
-  { code: '            cout << "(" << e.to << ", w=" << e.weight << ") ";' },
+  { code: '        for (auto edge : adj[u]) {', comment: 'Read each stored {neighbor, weight} pair' },
+  { code: '            int v = edge.first, w = edge.second;', comment: 'Unpack v = neighbor, w = edge weight' },
+  { code: '            cout << "(" << v << ", w=" << w << ") ";' },
   { code: '        }' },
   { code: '        cout << "\\n";' },
   { code: '    }' },
@@ -117,39 +137,37 @@ export function getAdjListCodeExplanations(
   if (weighted) {
     return [
       {
-        id: 'adj-w-struct',
-        title: 'Define Edge Struct',
-        lineRange: [5, 7],
+        id: 'adj-w-headers',
+        title: 'Standard Headers & Graph Input Size',
+        lineRange: [1, 8],
         explanation:
-          'When edges have weights, storing a single int is not enough. Defining struct Edge { int to, weight; } lets each bucket hold both where the edge goes and how much it costs.',
-        examTrap:
-          'Alternatively you can use pair<int, int> (where .first = neighbor, .second = weight), but a named struct Edge is much harder to mix up on an exam.',
+          'Include <iostream> for input/output, <vector> for lists, and <utility> for pair<int, int>. Read V (number of vertices 0..V-1) and E (number of edges).',
       },
       {
         id: 'adj-w-alloc',
-        title: 'Create V Empty Neighbor Lists',
-        lineRange: [10, 12],
+        title: 'Allocate Weighted Adjacency List Using pair<int, int>',
+        lineRange: [9, 9],
         explanation:
-          'Read n (vertices) and m (edges), then build vector<vector<Edge>> adj(n). This reserves O(V) empty lists—unlike an adjacency matrix that immediately wastes O(V^2) memory.',
+          'Create `adj` with V empty lists, where each item is `{neighbor v, weight w}`. Using `pair<int, int>` here uses the EXACT same representation you will reuse in Prim’s and Dijkstra’s!',
         examTrap:
-          'If exam input labels vertices 1..n (1-based) instead of 0..n-1, allocate adj(n + 1) so accessing adj[n] never goes out of bounds!',
+          'If a problem uses 1-based vertices (1..V instead of 0..V-1), allocate `adj(V + 1)` so `adj[V]` does not crash out of bounds.',
       },
       {
         id: 'adj-w-insert',
         title: 'Read & Store Each Weighted Edge',
-        lineRange: [13, directed ? 17 : 18],
+        lineRange: [10, directed ? 14 : 15],
         explanation: directed
-          ? 'Loop m times reading u, v, w and push {v, w} into adj[u]. Because the graph is directed, only u points to v (total entries stored = E).'
-          : 'Loop m times reading u, v, w and push {v, w} into adj[u] AND {u, w} into adj[v]. Because the graph is undirected, both endpoints store the edge (total entries = 2E).',
+          ? 'Loop E times reading `u, v, w` and push `{v, w}` into `adj[u]`. Because the graph is directed (one-way road), ONLY `u` stores an arrow to `v`.'
+          : 'Loop E times reading `u, v, w` and push `{v, w}` into `adj[u]` AND `{u, w}` into `adj[v]`. Undirected edges work both ways, so both vertices store the connection.',
         examTrap:
-          'Forgetting the mirror adj[v].push_back({u, w}) on undirected graphs is the #1 bug in Prim/Kruskal/BFS problems.',
+          'Forgetting the mirror `adj[v].push_back({u, w});` on undirected graphs is the #1 bug in MST (Prim) and BFS/DFS problems.',
       },
       {
         id: 'adj-w-traverse',
-        title: 'Traverse All Neighbors in O(V + E)',
-        lineRange: [19 - dOffset, 25 - dOffset],
+        title: 'Loop Over Neighbors in O(V + E)',
+        lineRange: [16 - dOffset, 24 - dOffset],
         explanation:
-          'Outer loop visits each vertex u, and the inner loop touches ONLY the actual edges leaving u. Total work across the whole graph is Theta(V + E), never Theta(V^2).',
+          'Outer loop visits each vertex `u`, and inner loop unpacks `v = edge.first` and `w = edge.second`. Even if V = 10,000, the inner loop only visits actual edges—never empty non-edges!',
       },
     ];
   }
@@ -157,29 +175,29 @@ export function getAdjListCodeExplanations(
   return [
     {
       id: 'adj-u-alloc',
-      title: 'Allocate Unweighted Adjacency Lists',
+      title: 'Read V, E & Create V Empty Lists',
       lineRange: [6, 8],
       explanation:
-        'For unweighted graphs, each bucket only needs a list of neighbor IDs: vector<vector<int>> adj(n). Memory used is strictly O(V + E).',
+        'Unweighted graphs need no weight field, so `vector<vector<int>> adj(V)` creates V dynamic lists of neighbor integers in O(V) space.',
       examTrap:
-        'Check whether input vertices start at 0 or 1; use adj(n + 1) for 1-based vertices.',
+        'Allocate `adj(V + 1)` when input labels vertices 1..V instead of 0..V-1.',
     },
     {
       id: 'adj-u-insert',
-      title: 'Read Edges Into Buckets',
+      title: 'Push Directed or Undirected Edges',
       lineRange: [9, directed ? 13 : 14],
       explanation: directed
-        ? 'Read m directed edges (u -> v) and append v to adj[u] in O(1) amortized time per edge.'
-        : 'Read m undirected edges (u, v) and append to BOTH adj[u] and adj[v].',
+        ? 'Read E directed edges `u -> v` and append `v` into `adj[u]` in O(1) time.'
+        : 'Read E undirected edges `(u, v)` and append to both `adj[u]` and `adj[v]`.',
       examTrap:
-        'In an undirected graph, missing `adj[v].push_back(u);` makes traversal see only half of every edge.',
+        'Missing `adj[v].push_back(u);` turns an undirected graph into a directed one.',
     },
     {
       id: 'adj-u-traverse',
-      title: 'Print / Scan Neighbors in O(V + E)',
-      lineRange: [15 - dOffset, 21 - dOffset],
+      title: 'Traverse All Edges in O(V + E)',
+      lineRange: [15 - dOffset, 22 - dOffset],
       explanation:
-        'Iterate u = 0..n-1 and range-for over adj[u]. Even for isolated vertices, checking an empty adj[u] takes O(1) time.',
+        'For each vertex `u`, visit every stored neighbor `v` in `adj[u]`. Isolated vertices finish in O(1) with zero iterations.',
     },
   ];
 }
@@ -225,19 +243,19 @@ export function generateAdjacencyListSteps(
   const traversalLog: string[] = [];
 
   const lineMap = {
-    init: weighted ? [12] : [8],
-    loopRead: weighted ? [13, 14, 15] : [9, 10, 11],
-    pushU: weighted ? [16] : [12],
-    pushV: directed ? [] : weighted ? [17] : [13],
-    travOuter: directed ? (weighted ? [18] : [14]) : weighted ? [19] : [15],
+    init: weighted ? [9] : [8],
+    loopRead: weighted ? [10, 11, 12] : [9, 10, 11],
+    pushU: weighted ? [13] : [12],
+    pushV: directed ? [] : weighted ? [14] : [13],
+    travOuter: directed ? (weighted ? [15] : [14]) : weighted ? [16] : [15],
     travInner: directed
       ? weighted
-        ? [20, 21]
+        ? [17, 18, 19]
         : [16, 17]
       : weighted
-        ? [21, 22]
+        ? [18, 19, 20]
         : [17, 18],
-    done: directed ? (weighted ? [25] : [21]) : weighted ? [26] : [22],
+    done: directed ? (weighted ? [23] : [21]) : weighted ? [24] : [22],
   };
 
   // Step 0: Initialize V empty buckets
@@ -414,12 +432,12 @@ export function generateAdjacencyListSteps(
   for (const node of nodes) finalMaps.nodeStates[node.id] = 'settled';
   const finalTotal = finalBuckets.reduce((acc, b) => acc + b.length, 0);
 
-  steps.push({
-    stepIndex: steps.length,
-    title: 'Adjacency List Complete',
-    explanation: `All ${edges.length} edge(s) stored across ${n} buckets using ${finalTotal} total list entries (${directed ? 'E' : '2E'}), achieving O(V + E) space and full traversal time.`,
-    activePseudocodeLines: [9],
-    activeCodeLines: lineMap.done,
+    steps.push({
+      stepIndex: steps.length,
+      title: 'All Neighbor Lists Built & Verified',
+      explanation: `Every vertex u from 0 to ${n - 1} now stores only its true neighbors (${finalTotal} total list items for ${edges.length} edges).`,
+      activePseudocodeLines: [10],
+      activeCodeLines: lineMap.done,
     state: {
       directed,
       weighted,

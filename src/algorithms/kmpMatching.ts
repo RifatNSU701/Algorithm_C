@@ -43,27 +43,24 @@ export const KMP_PRESETS = [
 ];
 
 export const KMP_PSEUDOCODE: string[] = [
-  'Algorithm buildLPS(pattern):',
-  '  Set lps[0] = 0, len = 0 (prefix length), i = 1',
-  '  While i < length of pattern:',
-  '    If pattern[i] == pattern[len]:',
-  '      len++, store lps[i] = len, and advance i++',
-  '    Else if len != 0 (mismatch after matched prefix):',
-  '      Fallback len = lps[len - 1] (keep i fixed!)',
-  '    Else (len == 0):',
-  '      Set lps[i] = 0 and advance i++',
-  '',
-  'Algorithm kmpSearch(text, pattern):',
-  '  Precompute lps = buildLPS(pattern); start i = 0, j = 0',
-  '  While i < length of text:',
-  '    If text[i] == pattern[j]:',
-  '      Advance both i++ and j++',
-  '      If j == length of pattern:',
-  '        Record match at i - j, then jump j = lps[j - 1]',
-  '    Else if j != 0 (mismatch mid-pattern):',
-  '      Jump j = lps[j - 1] (text pointer i never goes back!)',
-  '    Else (mismatch at j == 0):',
-  '      Advance text pointer i++',
+  'buildLPS(P):',
+  '  lps[0] = 0; len = 0; i = 1',
+  '  while i < m:',
+  '    if P[i] == P[len]:',
+  '      len++; lps[i] = len; i++',
+  '    else if len != 0: len = lps[len - 1]',
+  '    else: lps[i] = 0; i++',
+  '  return lps',
+  'kmpSearch(T, P):',
+  '  lps = buildLPS(P); i = 0; j = 0',
+  '  while i < n:',
+  '    if T[i] == P[j]:',
+  '      i++; j++',
+  '      if j == m:',
+  '        save match(i - j); j = lps[j - 1]',
+  '    else if j != 0: j = lps[j - 1]',
+  '    else: i++',
+  '  return matches',
 ];
 
 export const KMP_CPP_CODE: CppCodeLine[] = [
@@ -287,7 +284,7 @@ export function generateKmpMatchingSteps(
         stepIndex: steps.length,
         title: `LPS Mismatch: P[${i}]='${pattern[i]}' != P[${len}]='${pattern[len]}' -> Fallback len = lps[${len - 1}] = ${nextLen}`,
         explanation: `Mismatch with len=${len} > 0. Keep i=${i} fixed and fall back len -> lps[${len - 1}] = ${nextLen} to check the next shorter border.`,
-        activePseudocodeLines: [6, 7],
+        activePseudocodeLines: [3, 6],
         activeCodeLines: [16, 17],
         state: {
           phase: 'lps',
@@ -323,7 +320,7 @@ export function generateKmpMatchingSteps(
         stepIndex: steps.length,
         title: `LPS Mismatch at len=0: P[${i}]='${pattern[i]}' != P[0]='${pattern[0]}' -> lps[${i}] = 0`,
         explanation: `No non-empty prefix matches suffix ending at ${i} (len == 0). Set lps[${i}] = 0 and advance i -> ${i + 1}.`,
-        activePseudocodeLines: [8, 9],
+        activePseudocodeLines: [3, 7],
         activeCodeLines: [18, 19, 20],
         state: {
           phase: 'lps',
@@ -357,7 +354,7 @@ export function generateKmpMatchingSteps(
     stepIndex: steps.length,
     title: `Phase B — Start KMP Text Scan (lps = [${lpsNum.join(', ')}])`,
     explanation: `LPS array complete in ${lpsComparisons} comparisons. Begin scanning T="${text}" with i = 0, j = 0.`,
-    activePseudocodeLines: [11, 12],
+    activePseudocodeLines: [8, 9, 10],
     activeCodeLines: [28, 29, 30],
     state: {
       phase: 'scan',
@@ -411,7 +408,7 @@ export function generateKmpMatchingSteps(
           stepIndex: steps.length,
           title: `Full Match at Index ${matchStart}! Jump j -> lps[${nextPj - 1}] = ${fallbackJ}`,
           explanation: `T[${ti}]=='${text[ti]}' matches P[${pj}], completing full match at index ${matchStart}! Advance i -> ${nextTi} and jump j -> lps[${nextPj - 1}] = ${fallbackJ} to search for overlapping matches.`,
-          activePseudocodeLines: [14, 15, 16, 17],
+          activePseudocodeLines: [12, 13, 14, 15],
           activeCodeLines: [32, 33, 34, 35, 36, 37],
           state: {
             phase: 'scan',
@@ -443,7 +440,7 @@ export function generateKmpMatchingSteps(
           stepIndex: steps.length,
           title: `Scan Match: T[${ti}]='${text[ti]}' == P[${pj}]='${pattern[pj]}'`,
           explanation: `Characters match at (i=${ti}, j=${pj}). Advance i -> ${nextTi} and j -> ${nextPj}.`,
-          activePseudocodeLines: [14, 15],
+          activePseudocodeLines: [12, 13],
           activeCodeLines: [32, 33, 34],
           state: {
             phase: 'scan',
@@ -480,7 +477,7 @@ export function generateKmpMatchingSteps(
         stepIndex: steps.length,
         title: `Mismatch at (i=${ti}, j=${pj}): Jump j -> lps[${pj - 1}] = ${nextPj} (i stays ${ti})`,
         explanation: `T[${ti}]='${text[ti]}' != P[${pj}]='${pattern[pj]}'. Because prefix P[0..${nextPj - 1}] already matches T[${ti - nextPj}..${ti - 1}], jump j from ${pj} to lps[${pj - 1}] = ${nextPj} — i NEVER moves backward!`,
-        activePseudocodeLines: [18, 19],
+        activePseudocodeLines: [16],
         activeCodeLines: [39, 40],
         state: {
           phase: 'scan',
@@ -514,7 +511,7 @@ export function generateKmpMatchingSteps(
         stepIndex: steps.length,
         title: `Mismatch at (i=${ti}, j=0): Advance i -> ${ti + 1}`,
         explanation: `T[${ti}]='${text[ti]}' != P[0]='${pattern[0]}' and j == 0. Advance i -> ${ti + 1} (shift pattern by 1).`,
-        activePseudocodeLines: [20, 21],
+        activePseudocodeLines: [17],
         activeCodeLines: [41, 42],
         state: {
           phase: 'scan',
@@ -554,7 +551,7 @@ export function generateKmpMatchingSteps(
     stepIndex: steps.length,
     title: `KMP Complete — ${matches.length} Match(es) Found`,
     explanation: `Text scan finished in ${kmpComparisons} scan comparisons (+ ${lpsComparisons} LPS comparisons) vs ${naiveComparisons} Naive comparisons. Matches at: [${matches.join(', ') || 'none'}].`,
-    activePseudocodeLines: [13],
+    activePseudocodeLines: [18],
     activeCodeLines: [45, 51],
     state: {
       phase: 'done',

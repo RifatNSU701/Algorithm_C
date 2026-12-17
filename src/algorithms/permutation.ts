@@ -23,13 +23,14 @@ export interface PermutationState {
 }
 
 export const PERMUTATION_SWAP_PSEUDOCODE: string[] = [
-  'Algorithm generatePermutations(s, idx):',
-  '  If idx == length of s:',
-  '    Print complete permutation s and return',
-  '  For i from idx to length(s) - 1:',
-  '    Swap s[idx] with s[i] (choose s[i] for slot idx)',
-  '    Recurse: generatePermutations(s, idx + 1)',
-  '    Swap s[idx] with s[i] again (undo swap / backtrack)',
+  'permute(s, idx):',
+  '  if idx == len(s):',
+  '    print s',
+  '    return',
+  '  for i = idx to len(s) - 1:',
+  '    swap(s[idx], s[i])',
+  '    permute(s, idx + 1)',
+  '    swap(s[idx], s[i])  // backtrack',
 ];
 
 export const PERMUTATION_SWAP_CPP: CppCodeLine[] = [
@@ -38,22 +39,22 @@ export const PERMUTATION_SWAP_CPP: CppCodeLine[] = [
   { code: '#include <algorithm>', comment: 'Gives us std::swap' },
   { code: 'using namespace std;' },
   { code: '' },
-  { code: 'void generatePermutations(string& s, int idx) {', comment: 'Pass s by reference (&) so swaps happen in place' },
-  { code: '    if (idx == (int)s.size()) {', comment: 'Base case: positions 0..n-1 are all filled' },
+  { code: 'void permute(string& s, int idx) {', comment: 'Pass s by reference (&) to swap in place' },
+  { code: '    if (idx == (int)s.size()) {', comment: 'Base case: positions 0..n-1 are filled' },
   { code: '        cout << s << "\\n";', comment: 'Print one complete permutation' },
   { code: '        return;' },
   { code: '    }' },
-  { code: '    for (int i = idx; i < (int)s.size(); i++) {', comment: 'Try every remaining character from idx to n-1' },
-  { code: '        swap(s[idx], s[i]);', comment: 'Place chosen character s[i] at position idx' },
-  { code: '        generatePermutations(s, idx + 1);', comment: 'Fix remaining positions idx+1 .. n-1' },
-  { code: '        swap(s[idx], s[i]);', comment: 'Backtrack: restore s before next loop turn' },
+  { code: '    for (int i = idx; i < (int)s.size(); i++) {', comment: 'Try each unused char from idx..n-1' },
+  { code: '        swap(s[idx], s[i]);', comment: 'Choose: lock s[i] into slot idx' },
+  { code: '        permute(s, idx + 1);', comment: 'Explore: permute remaining positions idx+1..n-1' },
+  { code: '        swap(s[idx], s[i]);', comment: 'Backtrack: restore original string before next turn' },
   { code: '    }' },
   { code: '}' },
   { code: '' },
   { code: 'int main() {' },
   { code: '    string s;' },
   { code: '    cin >> s;' },
-  { code: '    generatePermutations(s, 0);', comment: 'Start fixing characters from index 0' },
+  { code: '    permute(s, 0);', comment: 'Start fixing characters from index 0' },
   { code: '    return 0;' },
   { code: '}' },
 ];
@@ -64,35 +65,35 @@ export const PERMUTATION_SWAP_CODE_EXPLANATIONS: CodeBlockExplanation[] = [
     title: 'Base Case: Full Permutation Ready',
     lineRange: [6, 10],
     explanation:
-      'Passing `string& s` by reference edits one shared string in memory (O(1) extra copies). When `idx == s.size()`, every index 0..n-1 holds a chosen character, so print `s` and return.',
+      'Passing `string& s` by reference edits one shared string in memory (no extra string copies). When `idx == s.size()`, every slot `0..n-1` is fixed, so print `s` and return.',
   },
   {
     id: 'perm-swap-choose',
     title: 'Choose, Recurse, and Undo Swap (Backtrack)',
     lineRange: [11, 15],
     explanation:
-      'Loop `i` from `idx` (NOT `0`) up to `n - 1`. Swapping `s[idx]` with `s[i]` locks that character into slot `idx`, recursion fills `idx + 1`, and the SECOND identical swap restores `s` cleanly for the next iteration.',
+      'Loop `i` from `idx` (NOT `0`) up to `n - 1`. First `swap(s[idx], s[i])` puts character `s[i]` into slot `idx`, recursion fills `idx + 1`, and the SECOND identical swap puts `s` back how it was before trying `i + 1`.',
     examTrap:
-      'Two classic exam traps: (1) Starting the loop at `i = 0` corrupts already-fixed positions `0..idx-1`; (2) Forgetting the second `swap(s[idx], s[i])` leaves the string scrambled for sibling branches!',
+      'Two classic traps: (1) Starting at `i = 0` scrambles already-locked slots `0..idx-1`; (2) Skipping the second `swap(s[idx], s[i])` corrupts `s` for all sibling branches!',
   },
   {
     id: 'perm-swap-main',
     title: 'Entry Point in main()',
     lineRange: [18, 23],
     explanation:
-      'Read input string `s` and call `generatePermutations(s, 0)` to generate all `n!` permutations in O(n * n!) time and O(n) stack space.',
+      'Read input string `s` and call `permute(s, 0)` to generate all `n!` arrangements in O(n * n!) time and O(n) call-stack depth.',
   },
 ];
 
 export const PERMUTATION_USED_PSEUDOCODE: string[] = [
-  'Algorithm permuteUsed(s, used, cur):',
-  '  If length of cur == length of s:',
-  '    Print complete permutation cur and return',
-  '  For i from 0 to length(s) - 1:',
-  '    If used[i] is true: skip s[i]',
-  '    Mark used[i] = true and append s[i] to cur',
-  '    Recurse: permuteUsed(s, used, cur)',
-  '    Remove last char from cur and reset used[i] = false',
+  'permuteUsed(s, used, cur):',
+  '  if len(cur) == len(s):',
+  '    print cur; return',
+  '  for i = 0 to len(s) - 1:',
+  '    if used[i]: continue',
+  '    used[i] = true; cur.push(s[i])',
+  '    permuteUsed(s, used, cur)',
+  '    cur.pop(); used[i] = false',
 ];
 
 export const PERMUTATION_USED_CPP: CppCodeLine[] = [
@@ -183,7 +184,7 @@ export function generatePermutationSteps(
 
   if (mode === 'swap') {
     const arr = [...chars];
-    const callStack: string[] = [`permuteSwap("${arr.join('')}", idx=0)`];
+    const callStack: string[] = [`permute("${arr.join('')}", idx=0)`];
     const rootId = `n-${nodeSeq++}`;
     treeNodes.push({
       id: rootId,
@@ -195,7 +196,7 @@ export function generatePermutationSteps(
     steps.push({
       stepIndex: 0,
       title: `Start Swap-in-Place Permutations for "${arr.join('')}"`,
-      explanation: `Enter permuteSwap(s="${arr.join('')}", idx=0). At each depth idx, swap s[idx] with every s[i] (i = idx..${n - 1}), recurse, then swap back.`,
+      explanation: `Enter permute(s="${arr.join('')}", idx=0). At each depth idx, swap s[idx] with every s[i] (i = idx..${n - 1}), recurse, then swap back.`,
       activePseudocodeLines: [1],
       activeCodeLines: [6, 21],
       state: {
@@ -224,7 +225,7 @@ export function generatePermutationSteps(
           stepIndex: steps.length,
           title: `Base Case Reached: Emit Permutation "${perm}" (#${outputs.length})`,
           explanation: `idx == ${n} == length. Record "${perm}" into output and return to backtrack.`,
-          activePseudocodeLines: [2, 3],
+          activePseudocodeLines: [2, 3, 4],
           activeCodeLines: [7, 8, 9],
           state: {
             mode,
@@ -261,7 +262,7 @@ export function generatePermutationSteps(
           status: 'active',
         });
 
-        callStack.push(`permuteSwap("${arr.join('')}", idx=${idx + 1})`);
+        callStack.push(`permute("${arr.join('')}", idx=${idx + 1})`);
 
         steps.push({
           stepIndex: steps.length,
@@ -271,9 +272,9 @@ export function generatePermutationSteps(
               : `Depth ${idx}: Swap index ${idx} & ${i} -> "${arr.join('')}", descend`,
           explanation:
             idx === i
-              ? `Self-swap (${idx}, ${i}) fixes '${arr[idx]}' at position ${idx}. Recurse to idx = ${idx + 1}.`
-              : `Swap s[${idx}] and s[${i}] to fix '${arr[idx]}' at position ${idx}, giving "${arr.join('')}". Recurse to idx = ${idx + 1}.`,
-          activePseudocodeLines: [4, 5, 6],
+              ? `Self-swap (${idx}, ${i}) locks '${arr[idx]}' at slot ${idx}. Recurse to idx = ${idx + 1}.`
+              : `Swap s[${idx}] and s[${i}] to lock '${arr[idx]}' at slot ${idx}, giving "${arr.join('')}". Recurse to idx = ${idx + 1}.`,
+          activePseudocodeLines: [5, 6, 7],
           activeCodeLines: [11, 12, 13],
           state: {
             mode,
@@ -315,7 +316,7 @@ export function generatePermutationSteps(
             idx === i
               ? `Returned to depth ${idx}; state remains "${arr.join('')}". Ready for next choice.`
               : `Swap s[${idx}] and s[${i}] back to restore "${arr.join('')}" before testing the next sibling branch.`,
-          activePseudocodeLines: [7],
+          activePseudocodeLines: [8],
           activeCodeLines: [14],
           state: {
             mode,
@@ -404,7 +405,7 @@ export function generatePermutationSteps(
           stepIndex: steps.length,
           title: `Base Case Reached: Emit Permutation "${perm}" (#${outputs.length})`,
           explanation: `cur.size() == ${n}. Record "${perm}" into output and return to pop the last character.`,
-          activePseudocodeLines: [2, 3],
+          activePseudocodeLines: [2, 3, 4],
           activeCodeLines: [7, 8, 9],
           state: {
             mode,

@@ -116,20 +116,20 @@ export function AdjacencyListVisualizer() {
         <code>adj[v].push_back(...)</code> line.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-md border border-[#E7DEC8]">
-          <div className="border-b border-[#E7DEC8] bg-[#F5E9DC] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
-            Unweighted: vector&lt;vector&lt;int&gt;&gt; adj(n)
+        <div className="overflow-hidden rounded-md border border-[#E6D9C3]">
+          <div className="border-b border-[#E6D9C3] bg-[#F4E7D8] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
+            Unweighted: vector&lt;vector&lt;int&gt;&gt; adj(V)
           </div>
-          <pre className="overflow-x-auto bg-[#FBF8F3] p-3 font-mono text-xs leading-5 text-[#29211B]">
+          <pre className="overflow-x-auto bg-[#FBF7F0] p-3 font-mono text-xs leading-5 text-[#261C14]">
             {toPlainCodeLines(ADJ_LIST_CPP_UNWEIGHTED_UNDIRECTED, false).join('\n')}
           </pre>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-[#E7DEC8]">
-          <div className="border-b border-[#E7DEC8] bg-[#F5E9DC] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
-            Weighted: struct Edge &#123; int to, weight; &#125;
+        <div className="overflow-hidden rounded-md border border-[#E6D9C3]">
+          <div className="border-b border-[#E6D9C3] bg-[#F4E7D8] px-3 py-2 font-mono text-xs font-semibold text-[#7C4A1D]">
+            Weighted: vector&lt;vector&lt;pair&lt;int, int&gt;&gt;&gt; adj(V)
           </div>
-          <pre className="overflow-x-auto bg-[#FBF8F3] p-3 font-mono text-xs leading-5 text-[#29211B]">
+          <pre className="overflow-x-auto bg-[#FBF7F0] p-3 font-mono text-xs leading-5 text-[#261C14]">
             {toPlainCodeLines(ADJ_LIST_CPP_WEIGHTED_UNDIRECTED, false).join('\n')}
           </pre>
         </div>

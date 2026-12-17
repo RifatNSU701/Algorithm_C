@@ -36,56 +36,55 @@ export interface KruskalState {
 }
 
 export const KRUSKAL_PSEUDOCODE: string[] = [
-  'Algorithm KruskalMST(V, edges):',
-  '  Put each vertex v in its own set: parent[v] = v, rank[v] = 0',
-  '  Sort all edges ascending by weight w (smallest weight first)',
-  '  mst = empty list, totalWeight = 0',
-  '  For each edge (u, v, w) in sorted edges:',
-  '    Find component roots rootU = find(u), rootV = find(v)',
-  '    If rootU != rootV (different trees -> no cycle):',
-  '      Add (u, v, w) to mst and totalWeight += w',
-  '      Merge sets using unionByRank(rootU, rootV)',
-  '      If mst has V - 1 edges: stop early',
-  '    Else: skip (u, v, w) because it creates a cycle',
-  '  Return mst and totalWeight',
+  'KruskalMST(V, edges):',
+  '  for v = 0 to V - 1: parent[v] = v; rank[v] = 0',
+  '  sort edges ascending by weight w',
+  '  mst = [], totalWeight = 0',
+  '  for each (u, v, w) in edges:',
+  '    ru = find(u); rv = find(v)',
+  '    if ru != rv:',
+  '      mst.push((u, v, w)); totalWeight += w',
+  '      unionSets(ru, rv)',
+  '      if size(mst) == V - 1: break',
+  '  return mst, totalWeight',
   '',
-  'Helper find(x):',
-  '  If parent[x] != x: parent[x] = find(parent[x])',
-  '  Return parent[x]',
+  'find(x):',
+  '  if parent[x] != x: parent[x] = find(parent[x])',
+  '  return parent[x]',
 ];
 
 export const KRUSKAL_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
   {
     id: 'kruskal-init',
-    title: 'Disjoint Set Initialization & Edge Sort',
+    title: 'Initialize Singleton Groups & Sort Edges Lightest-First',
     lineRange: [1, 4],
     explanation:
-      'Start with V separate 1-vertex trees (parent[v] = v) and sort all edges lightest-first in O(E log E) time. Sorting is the dominant time cost of Kruskal’s algorithm.',
+      'Start with V disconnected groups where every vertex is its own root (`parent[v] = v`), then sort all edges from smallest weight to largest. Sorting takes O(E log E) and determines the whole greedy order.',
     examTrap:
-      'Unlike Prim’s, Kruskal’s algorithm does NOT start from a specific root vertex — it can pick disconnected light edges across the graph simultaneously.',
+      'Unlike Prim’s, Kruskal does NOT start from one root vertex—it picks safe light bridges anywhere in the graph.',
   },
   {
-    id: 'kruskal-check',
-    title: 'Pick Lightest Edge & Test for Cycles with DSU',
+    id: 'kruskal-find',
+    title: 'Check Component Roots Before Adding Edge',
     lineRange: [5, 6],
     explanation:
-      'For the next cheapest edge (u, v, w), ask the Disjoint Set Union (find) whether u and v already share the same root representative.',
+      'Ask Disjoint Set Union `find(u)` and `find(v)` which group `u` and `v` belong to. If `ru != rv`, they live in separate groups so connecting them cannot form a loop.',
     examTrap:
-      'Never use a plain visited[] boolean array here! Two already-visited vertices in DIFFERENT disconnected trees can still be safely joined without creating a cycle.',
+      'Never use a `visited[]` array instead of DSU! Two already-visited nodes in DIFFERENT separate trees still need a bridge connecting them.',
   },
   {
     id: 'kruskal-union',
-    title: 'Accept Safe Edge & Merge Components (Cut Property)',
-    lineRange: [7, 10],
+    title: 'Accept Edge, Merge Groups & Stop Early at V - 1',
+    lineRange: [7, 11],
     explanation:
-      'When find(u) != find(v), edge (u, v) safely bridges two separate components. Add it to the MST, merge the two sets via unionByRank, and stop immediately once V - 1 edges are chosen.',
+      'Because `ru != rv`, adding `(u, v, w)` satisfies the Cut Property. Add its weight, merge both groups via `unionSets(ru, rv)`, and break as soon as the tree has `V - 1` edges.',
   },
   {
-    id: 'kruskal-cycle-find',
-    title: 'Reject Cycle & Path-Compressed find(x)',
-    lineRange: [11, 16],
+    id: 'kruskal-dsu',
+    title: 'Path-Compressed find(x) Helper',
+    lineRange: [13, 15],
     explanation:
-      'If find(u) == find(v), u and v already have a path between them, so adding (u, v) closes a cycle (skipped by the Cycle Property). Path compression flattens trees so find() takes O(alpha(V)) ~ O(1).',
+      'Walk up `parent[]` until `parent[x] == x` (the root representative), flattening paths along the way so future lookups run in nearly O(1) time.',
   },
 ];
 
@@ -250,7 +249,7 @@ export function generateKruskalSteps(
       stepIndex: steps.length,
       title: `Check Edge (${edge.u}, ${edge.v}) with Weight ${edge.weight}`,
       explanation: `Pop lightest remaining edge (${edge.u}, ${edge.v}, w=${edge.weight}). Run find(${edge.u}) = ${ru} and find(${edge.v}) = ${rv}.`,
-      activePseudocodeLines: [5, 6, 14, 15, 16],
+      activePseudocodeLines: [5, 6, 13, 14, 15],
       state: {
         sortedEdges: makeSortedItems(),
         dsuRows: snapshotDsu(n, parent, rank, pairHighlight),
@@ -294,7 +293,7 @@ export function generateKruskalSteps(
           stepIndex: steps.length,
           title: `MST Complete — Stopped Early at ${mstEdgeCount} Edges`,
           explanation: `Reached V - 1 = ${targetEdgeCount} MST edges with total minimum weight ${totalWeight}. Any remaining edges are skipped.`,
-          activePseudocodeLines: [10, 12],
+          activePseudocodeLines: [10, 11],
           state: {
             sortedEdges: makeSortedItems(),
             dsuRows: snapshotDsu(n, parent, rank, new Set()),
@@ -318,7 +317,7 @@ export function generateKruskalSteps(
         stepIndex: steps.length,
         title: `REJECT — CYCLE (${edge.u}, ${edge.v}, w=${edge.weight})`,
         explanation: `find(${edge.u}) == find(${edge.v}) == ${ru}: both vertices already belong to the same set, so adding (${edge.u}, ${edge.v}) would form a cycle (Cycle Property).`,
-        activePseudocodeLines: [11],
+        activePseudocodeLines: [6, 7],
         state: {
           sortedEdges: makeSortedItems(),
           dsuRows: snapshotDsu(n, parent, rank, pairHighlight),

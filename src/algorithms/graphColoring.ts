@@ -68,20 +68,20 @@ export interface GraphColoringState {
 }
 
 export const GRAPH_COLORING_PSEUDOCODE: string[] = [
-  'Algorithm graphColoring(v, m, color):',
-  '  If v == V: return true (every vertex has a valid color)',
-  '  For each color c from 1 to m:',
-  '    If isSafe(v, c) (no neighbor uses color c):',
-  '      Assign color[v] = c',
-  '      If graphColoring(v + 1, m, color) succeeds: return true',
-  '      Reset color[v] = 0 (backtrack and try next color)',
-  '    Else: skip color c immediately (adjacent conflict)',
-  '  Return false (no color works; force previous vertex to change)',
+  'graphColoring(v, m, color):',
+  '  if v == V: return true',
+  '  for c = 1 to m:',
+  '    if isSafe(v, c):',
+  '      color[v] = c',
+  '      if graphColoring(v + 1, m, color): return true',
+  '      color[v] = 0  // backtrack',
+  '    // else neighbor uses c -> prune',
+  '  return false',
   '',
-  'Helper isSafe(v, c):',
-  '  For each neighbor u of vertex v:',
-  '    If color[u] == c: return false',
-  '  Return true',
+  'isSafe(v, c):',
+  '  for each neighbor u of v:',
+  '    if color[u] == c: return false',
+  '  return true',
 ];
 
 export const GRAPH_COLORING_PSEUDOCODE_EXPLANATIONS: CodeBlockExplanation[] = [
@@ -321,7 +321,7 @@ export function generateGraphColoringSteps(
 
         emitStep({
           title: `Prune v${v} = ${token.name}: Conflicts with Neighbor v${u}`,
-          explanation: `isSafe(${v}, ${token.name}) returns false because adjacent vertex v${u} already has color ${token.name}.`,
+          explanation: `Cannot give v${v} color ${token.name} because connected neighbor v${u} already has ${token.name}. Prune immediately!`,
           pseudo: [3, 4, 8, 11, 12, 13],
           activeV: v,
           attemptedColor: c,

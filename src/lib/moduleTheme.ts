@@ -32,11 +32,11 @@ export const MODULE_THEMES: Record<ModuleCategoryId, ModuleColorTheme> = {
   'module-3': {
     id: 'module-3',
     name: 'Light Brown / Caramel',
-    accent: '#9A5B25',
-    headerTint: '#F5E9DC',
-    border: '#C89B6E',
+    accent: '#8B5A2B',
+    headerTint: '#F4E7D8',
+    border: '#C49A6C',
     badgeText: '#7C4A1D',
-    dotColor: '#9A5B25',
+    dotColor: '#8B5A2B',
   },
   'module-4': {
     id: 'module-4',

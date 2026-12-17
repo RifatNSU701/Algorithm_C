@@ -261,13 +261,13 @@ export function ComplexityClassesStudio() {
             </div>
 
             {/* 1. Interactive P / NP / NP-Hard / NP-Complete Diagram */}
-            <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
+            <section className="rounded-xl border border-[#E6D9C3] bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-[#18181B]">
+                  <h2 className="text-base font-bold text-[#261C14]">
                     1. Interactive Complexity Class Euler Diagram
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#57534E]">
+                  <p className="mt-0.5 text-xs text-[#5C4938]">
                     Click any region in the diagram to inspect its formal
                     definition, verification/reduction rule, and canonical
                     CSE246 problems.
@@ -275,17 +275,17 @@ export function ComplexityClassesStudio() {
                 </div>
 
                 <div
-                  className="flex items-center rounded-md border border-[#E2E0D8] bg-[#F3F2EE] p-0.5"
+                  className="flex items-center rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] p-0.5"
                   role="group"
                   aria-label="Complexity assumption toggle"
                 >
                   <button
                     type="button"
                     onClick={() => setAssumePEqualsNP(false)}
-                    className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
                       !assumePEqualsNP
-                        ? 'bg-[#FFFFFF] text-[#18181B] ring-1 ring-[#E2E0D8]'
-                        : 'text-[#57534E] hover:text-[#18181B]'
+                        ? 'bg-[#FFFFFF] text-[#261C14] ring-1 ring-[#E6D9C3]'
+                        : 'text-[#5C4938] hover:text-[#261C14]'
                     }`}
                   >
                     Assuming P &ne; NP
@@ -293,10 +293,10 @@ export function ComplexityClassesStudio() {
                   <button
                     type="button"
                     onClick={() => setAssumePEqualsNP(true)}
-                    className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
                       assumePEqualsNP
-                        ? 'bg-[#FFFFFF] text-[#18181B] ring-1 ring-[#E2E0D8]'
-                        : 'text-[#57534E] hover:text-[#18181B]'
+                        ? 'bg-[#FFFFFF] text-[#261C14] ring-1 ring-[#E6D9C3]'
+                        : 'text-[#5C4938] hover:text-[#261C14]'
                     }`}
                   >
                     If P = NP
@@ -312,7 +312,7 @@ export function ComplexityClassesStudio() {
                       viewBox="0 0 460 320"
                       role="img"
                       aria-label="Euler diagram assuming P does not equal NP"
-                      className="w-full rounded border border-[#E2E0D8] bg-[#FAF9F6]"
+                      className="w-full rounded-lg border border-[#E6D9C3] bg-[#FBF7F0]"
                     >
                       {/* NP-Hard Outer Upper Region */}
                       <g
@@ -554,7 +554,7 @@ export function ComplexityClassesStudio() {
                 </div>
 
                 {/* Selected Class Detail Inspector */}
-                <div className="rounded-lg border border-[#E2E0D8] bg-[#FAF9F6] p-4 lg:col-span-6">
+                <div className="rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] p-4 lg:col-span-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className="rounded border px-2 py-0.5 font-mono text-xs font-bold"
@@ -567,29 +567,29 @@ export function ComplexityClassesStudio() {
                       {activeMeta.title}
                     </span>
                   </div>
-                  <div className="mt-2 text-xs font-semibold text-[#57534E]">
+                  <div className="mt-2 text-xs font-semibold text-[#5C4938]">
                     {activeMeta.subtitle}
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-[#18181B]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#261C14]">
                     {activeMeta.definition}
                   </p>
 
-                  <div className="mt-3 rounded border border-[#E2E0D8] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#44403C]">
-                    <span className="font-semibold text-[#18181B]">
+                  <div className="mt-3 rounded border border-[#E6D9C3] bg-[#FFFFFF] p-3 text-xs leading-relaxed text-[#5C4938]">
+                    <span className="font-semibold text-[#261C14]">
                       Verification &amp; Reduction Rule:{' '}
                     </span>
                     {activeMeta.verificationAndReduction}
                   </div>
 
                   <div className="mt-3">
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#57534E]">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#5C4938]">
                       Canonical Examples
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {activeMeta.examples.map((ex) => (
                         <span
                           key={ex}
-                          className="rounded border border-[#E2E0D8] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] text-[#18181B]"
+                          className="rounded border border-[#E6D9C3] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] text-[#261C14]"
                         >
                           {ex}
                         </span>
@@ -601,13 +601,13 @@ export function ComplexityClassesStudio() {
             </section>
 
             {/* 2. Deterministic vs Non-Deterministic Interactive Stepper */}
-            <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
+            <section className="rounded-xl border border-[#FB923C]/70 bg-[#FFFFFF] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-[#18181B]">
+                  <h2 className="text-base font-bold text-[#261C14]">
                     2. Deterministic vs. Non-Deterministic Algorithm Stepper
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#57534E]">
+                  <p className="mt-0.5 text-xs text-[#5C4938]">
                     Problem: <strong>Subset Sum Decision</strong> on{' '}
                     <code>S = &#123;{SUBSET_SET.join(', ')}&#125;</code> — does
                     a subset sum to Target <code>T</code>?
@@ -622,10 +622,10 @@ export function ComplexityClassesStudio() {
                       setStepIdx(0);
                       setIsPlaying(false);
                     }}
-                    className={`rounded border px-2.5 py-1 font-mono text-xs font-medium ${
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
                       targetSum === 18
                         ? 'border-[#16A34A] bg-[#DCFCE7] text-[#166534]'
-                        : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#44403C]'
+                        : 'border-[#E6D9C3] bg-[#FAF3EA] text-[#5C4938]'
                     }`}
                   >
                     T = 18 (YES instance)
@@ -637,10 +637,10 @@ export function ComplexityClassesStudio() {
                       setStepIdx(0);
                       setIsPlaying(false);
                     }}
-                    className={`rounded border px-2.5 py-1 font-mono text-xs font-medium ${
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
                       targetSum === 19
                         ? 'border-[#DC2626] bg-[#FEE2E2] text-[#991B1B]'
-                        : 'border-[#E2E0D8] bg-[#FAF9F6] text-[#44403C]'
+                        : 'border-[#E6D9C3] bg-[#FAF3EA] text-[#5C4938]'
                     }`}
                   >
                     T = 19 (NO instance)
@@ -649,7 +649,7 @@ export function ComplexityClassesStudio() {
               </div>
 
               {/* Mini Stepper Transport */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded border border-[#E2E0D8] bg-[#FAF9F6] px-3 py-2">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] px-3 py-2">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -658,7 +658,7 @@ export function ComplexityClassesStudio() {
                       setStepIdx(0);
                     }}
                     aria-label="Reset stepper"
-                    className="inline-flex h-7 items-center gap-1 rounded border border-[#E2E0D8] bg-[#FFFFFF] px-2 text-xs font-medium text-[#18181B] hover:bg-[#F3F2EE]"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E6D9C3] bg-[#FFFFFF] px-2 text-xs font-medium text-[#261C14] hover:bg-[#F7EFE3]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Reset</span>
@@ -671,9 +671,10 @@ export function ComplexityClassesStudio() {
                     }}
                     disabled={safeStepIdx === 0}
                     aria-label="Previous stepper step"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#E2E0D8] bg-[#FFFFFF] text-[#18181B] disabled:opacity-40"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E6D9C3] bg-[#FFFFFF] px-2 text-xs font-medium text-[#261C14] disabled:opacity-40"
                   >
                     <SkipBack className="h-3 w-3" />
+                    <span>Back</span>
                   </button>
                   <button
                     type="button"
@@ -681,7 +682,7 @@ export function ComplexityClassesStudio() {
                       if (safeStepIdx >= detVsNdSteps.length - 1) setStepIdx(0);
                       setIsPlaying((p) => !p);
                     }}
-                    className="inline-flex h-7 items-center gap-1 rounded border border-[#18181B] bg-[#18181B] px-2.5 text-xs font-medium text-[#FFFFFF]"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#EA580C] bg-[#EA580C] px-3 text-xs font-semibold text-[#FFFFFF] hover:bg-[#C2410C]"
                   >
                     {isPlaying ? (
                       <>
@@ -705,39 +706,40 @@ export function ComplexityClassesStudio() {
                     }}
                     disabled={safeStepIdx >= detVsNdSteps.length - 1}
                     aria-label="Next stepper step"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#E2E0D8] bg-[#FFFFFF] text-[#18181B] disabled:opacity-40"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E6D9C3] bg-[#FFFFFF] px-2 text-xs font-medium text-[#261C14] disabled:opacity-40"
                   >
+                    <span>Next</span>
                     <SkipForward className="h-3 w-3" />
                   </button>
                 </div>
 
-                <span className="font-mono text-xs text-[#44403C]">
+                <span className="rounded-full bg-[#FFEDD5] px-2.5 py-0.5 font-mono text-xs font-bold text-[#9A3412]">
                   Step {safeStepIdx + 1} / {detVsNdSteps.length}
                 </span>
               </div>
 
-              <div className="mt-2 rounded border border-[#E2E0D8] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#18181B]">
+              <div className="mt-2 rounded-lg border border-[#E6D9C3] border-l-4 border-l-[#F59E0B] bg-[#FEF3C7]/45 px-3.5 py-2.5 text-sm font-medium text-[#261C14]">
                 {curStep.title}
               </div>
 
               {/* Side-by-Side Execution Panes */}
               <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Deterministic Pane */}
-                <div className="rounded-lg border border-[#E2E0D8] bg-[#FAF9F6] p-4">
+                <div className="rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#18181B]">
+                    <span className="font-mono text-xs font-semibold text-[#261C14]">
                       Deterministic Machine (Sequential Search)
                     </span>
-                    <span className="rounded border border-[#E2E0D8] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#475569]">
+                    <span className="rounded border border-[#E6D9C3] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5C4938]">
                       O(2^n) Worst
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#57534E]">
+                  <p className="mt-1 text-xs text-[#5C4938]">
                     Follows one fixed execution path, checking subsets one by
                     one.
                   </p>
 
-                  <div className="mt-3 space-y-2 rounded border border-[#E2E0D8] bg-[#FFFFFF] p-3 font-mono text-xs">
+                  <div className="mt-3 space-y-2 rounded border border-[#E6D9C3] bg-[#FFFFFF] p-3 font-mono text-xs">
                     <div>
                       Attempt #{curStep.detIndex + 1}:{' '}
                       <span className="font-bold">
@@ -769,21 +771,21 @@ export function ComplexityClassesStudio() {
                 </div>
 
                 {/* Non-Deterministic Pane */}
-                <div className="rounded-lg border border-[#E2E0D8] bg-[#FAF9F6] p-4">
+                <div className="rounded-lg border border-[#E6D9C3] bg-[#FAF3EA] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#18181B]">
+                    <span className="font-mono text-xs font-semibold text-[#261C14]">
                       Non-Deterministic Machine (2-Stage Model)
                     </span>
                     <span className="rounded border border-[#2563EB]/40 bg-[#DBEAFE] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1E40AF]">
                       Guess O(1) + Verify O(n)
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#57534E]">
+                  <p className="mt-1 text-xs text-[#5C4938]">
                     Stage 1 guesses a certificate via <code>choice()</code>;
                     Stage 2 verifies deterministically.
                   </p>
 
-                  <div className="mt-3 space-y-2 rounded border border-[#E2E0D8] bg-[#FFFFFF] p-3 font-mono text-xs">
+                  <div className="mt-3 space-y-2 rounded border border-[#E6D9C3] bg-[#FFFFFF] p-3 font-mono text-xs">
                     <div className="flex items-center justify-between">
                       <span>Stage 1 (Guess Certificate):</span>
                       <span
@@ -868,64 +870,64 @@ export function ComplexityClassesStudio() {
             </section>
 
             {/* 3. Polynomial vs Non-Deterministic Polynomial Comparison Table */}
-            <section className="rounded-lg border border-[#E2E0D8] bg-[#FFFFFF] p-5">
-              <h2 className="text-base font-semibold text-[#18181B]">
+            <section className="rounded-xl border border-[#C49A6C] bg-[#FFFFFF] p-5">
+              <h2 className="text-base font-bold text-[#261C14]">
                 3. Polynomial vs. Non-Deterministic Polynomial &amp; Framing Summary
               </h2>
-              <div className="mt-3 overflow-x-auto rounded-md border border-[#E2E0D8]">
+              <div className="mt-3 overflow-x-auto rounded-lg border border-[#E6D9C3]">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E0D8] bg-[#F3F2EE]">
-                      <th className="px-3.5 py-2 font-semibold text-[#18181B]">
+                    <tr className="border-b border-[#E6D9C3] bg-[#F4E7D8]">
+                      <th className="px-3.5 py-2 font-bold text-[#78350F]">
                         Concept
                       </th>
-                      <th className="px-3.5 py-2 font-semibold text-[#18181B]">
+                      <th className="px-3.5 py-2 font-bold text-[#78350F]">
                         P / Deterministic Polynomial
                       </th>
-                      <th className="px-3.5 py-2 font-semibold text-[#18181B]">
+                      <th className="px-3.5 py-2 font-bold text-[#78350F]">
                         NP / Non-Deterministic Polynomial
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E0D8]">
+                  <tbody className="divide-y divide-[#E6D9C3]">
                     <tr className="bg-[#FFFFFF]">
-                      <th className="px-3.5 py-2 font-medium text-[#44403C]">
+                      <th className="px-3.5 py-2 font-medium text-[#5C4938]">
                         Core Question
                       </th>
-                      <td className="px-3.5 py-2 text-[#18181B]">
+                      <td className="px-3.5 py-2 text-[#261C14]">
                         Can we SOLVE the YES/NO question in O(n^k)?
                       </td>
-                      <td className="px-3.5 py-2 text-[#18181B]">
+                      <td className="px-3.5 py-2 text-[#261C14]">
                         Can we VERIFY a YES-certificate in O(n^k)?
                       </td>
                     </tr>
-                    <tr className="bg-[#FAF9F6]">
-                      <th className="px-3.5 py-2 font-medium text-[#44403C]">
+                    <tr className="bg-[#FAF3EA]">
+                      <th className="px-3.5 py-2 font-medium text-[#5C4938]">
                         Machine Model
                       </th>
-                      <td className="px-3.5 py-2 font-mono text-[#18181B]">
+                      <td className="px-3.5 py-2 font-mono text-[#261C14]">
                         Single transition path per input
                       </td>
-                      <td className="px-3.5 py-2 font-mono text-[#18181B]">
+                      <td className="px-3.5 py-2 font-mono text-[#261C14]">
                         Stage 1 choice() guess + Stage 2 deterministic check
                       </td>
                     </tr>
                     <tr className="bg-[#FFFFFF]">
-                      <th className="px-3.5 py-2 font-medium text-[#44403C]">
+                      <th className="px-3.5 py-2 font-medium text-[#5C4938]">
                         Decision vs Optimization
                       </th>
-                      <td className="px-3.5 py-2 text-[#18181B]">
+                      <td className="px-3.5 py-2 text-[#261C14]">
                         Decision: &ldquo;Is min tour &le; K?&rdquo; (in NP / NPC)
                       </td>
-                      <td className="px-3.5 py-2 text-[#18181B]">
+                      <td className="px-3.5 py-2 text-[#261C14]">
                         Optimization: &ldquo;Find shortest tour&rdquo; (NP-Hard, not in NP)
                       </td>
                     </tr>
-                    <tr className="bg-[#FAF9F6]">
-                      <th className="px-3.5 py-2 font-medium text-[#44403C]">
+                    <tr className="bg-[#FAF3EA]">
+                      <th className="px-3.5 py-2 font-medium text-[#5C4938]">
                         NPC Proof Template
                       </th>
-                      <td colSpan={2} className="px-3.5 py-2 text-[#18181B]">
+                      <td colSpan={2} className="px-3.5 py-2 text-[#261C14]">
                         <strong>1.</strong> Show <code>X ∈ NP</code> (polynomial verifier) &nbsp;·&nbsp;{' '}
                         <strong>2.</strong> Reduce known NPC problem{' '}
                         <code>Y &le;_p X</code> (polynomial-time mapping preserving YES/NO).

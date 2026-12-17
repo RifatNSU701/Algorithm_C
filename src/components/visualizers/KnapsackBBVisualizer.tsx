@@ -359,7 +359,7 @@ export function KnapsackBBVisualizer() {
                       <div className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-[#57534E]">
                         Items Sorted by v/w Descending (Cap = {s.capacity})
                       </div>
-                      <div className="overflow-hidden rounded border border-[#E2E0D8]">
+                      <div className="overflow-x-auto rounded border border-[#E2E0D8]">
                         <table className="w-full border-collapse text-left font-mono text-xs">
                           <thead className="bg-[#F3F2EE]">
                             <tr className="border-b border-[#E2E0D8]">

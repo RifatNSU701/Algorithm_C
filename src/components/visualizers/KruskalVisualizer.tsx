@@ -341,7 +341,7 @@ export function KruskalVisualizer() {
                         <div className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-[#57534E]">
                           Sorted Edge Queue
                         </div>
-                        <div className="max-h-64 overflow-y-auto rounded border border-[#E2E0D8]">
+                        <div className="max-h-64 overflow-auto rounded border border-[#E2E0D8]">
                           <table className="w-full border-collapse text-left font-mono text-xs">
                             <thead className="sticky top-0 bg-[#F3F2EE]">
                               <tr className="border-b border-[#E2E0D8]">
